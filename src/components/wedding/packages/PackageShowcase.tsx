@@ -1,6 +1,5 @@
 "use client";
-import PackageInquiry from "./PackageInquiry";
-import { shortPrice } from "@/lib/wedding/package-inquiry";
+import PackageOffer from "./PackageOffer";
 import type { WeddingContent } from "@/lib/wedding/content";
 import { useState } from "react";
 import Image from "next/image";
@@ -142,18 +141,12 @@ export default function PackageShowcase({
       </p>
       <div id="package-results" className={styles.prices} key={key}>
         {visible.map((item) => (
-          <article key={item.id} className={styles.card}>
-            <p className={styles.type}>{kindLabel(item.package_kind)}</p>
-            <h3>{item.name}</h3>
-            <p className={styles.price}>{shortPrice(item.price)}</p>
-            <p className={styles.benefitTitle}>{t("benefits")}</p>
-            <ul>
-              {item.benefits.map((benefit, index) => (
-                <li key={index}>{benefit}</li>
-              ))}
-            </ul>
-            <PackageInquiry item={item} catalog={catalog} settings={settings} />
-          </article>
+          <PackageOffer
+            key={item.id}
+            item={item}
+            catalog={catalog}
+            settings={settings}
+          />
         ))}
       </div>
       {selected.packages.length > limit && (

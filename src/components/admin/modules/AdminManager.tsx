@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import MasterDataSelect from "./MasterDataSelect";
+import CatalogNavigation from "./CatalogNavigation";
 import { useRouter } from "@/i18n/navigation";
 import ComponentCard from "@/components/common/ComponentCard";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
@@ -30,6 +32,7 @@ import PasswordDialog from "../PasswordDialog";
 import { selectClass } from "./AdminFieldControl";
 
 interface AdminManagerProps {
+  initialPackageId?: string;
   module: ModuleCode;
   context: SessionContext;
 }
@@ -40,11 +43,16 @@ export default function AdminManager(props: AdminManagerProps) {
     <ModuleManager {...props} />
   );
 }
-function ModuleManager({ module, context }: AdminManagerProps) {
+function ModuleManager({
+  module,
+  context,
+  initialPackageId = "",
+}: AdminManagerProps) {
   const t = useTranslations("management");
   const router = useRouter();
   const definition = modules[module];
   const [query, setQuery] = useState<AdminQuery>({
+    packageId: initialPackageId,
     page: 1,
     perPage: 10,
     search: "",
@@ -130,6 +138,11 @@ function ModuleManager({ module, context }: AdminManagerProps) {
   return (
     <div className="min-w-0 space-y-6">
       <PageBreadcrumb pageTitle={t(`modules.${module}`)} />
+      <CatalogNavigation
+        module={module}
+        permissions={context.permissions}
+        packageId={query.packageId}
+      />
       <p className="max-w-3xl text-sm leading-6 text-gray-500 dark:text-gray-400">
         {t(`descriptions.${module}`)}
       </p>
@@ -164,6 +177,17 @@ function ModuleManager({ module, context }: AdminManagerProps) {
                 </Button>
               )}
           </div>
+          {definition.fields.some((field) => field.key === "package_id") && (
+            <MasterDataSelect
+              table="packages"
+              id="filter-package"
+              name="package_id"
+              value={query.packageId || ""}
+              onChange={(packageId) =>
+                setQuery((q) => ({ ...q, packageId, page: 1 }))
+              }
+            />
+          )}
           {!definition.singleton && (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Input
@@ -280,6 +304,7 @@ function ModuleManager({ module, context }: AdminManagerProps) {
         <AdminEditor
           module={module}
           record={selected}
+          initialPackageId={query.packageId}
           roles={roles}
           permissions={context.permissions}
           onClose={editor.closeModal}

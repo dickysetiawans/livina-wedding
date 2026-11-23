@@ -307,7 +307,7 @@
 .card:focus-within li::before {
   color: var(--color-warning-400);
 }
-.section .cardAction {
+.card .cardAction {
   margin-block-start: auto;
   text-align: center;
   text-decoration: none;
@@ -476,4 +476,143 @@
     align-self: stretch;
     text-align: center;
   }
+}
+
+.card.withBackground,
+.section[data-tone="light"] .card.withBackground {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--color-livina-filter-active);
+  color: var(--color-white);
+}
+.card.withBackground .type,
+.withBackground li::before {
+  color: var(--color-warning-400);
+}
+.offerBackground {
+  z-index: -1;
+  object-fit: cover;
+  opacity: 0.24;
+}
+.offerPhotos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+.offerPhotos figure {
+  margin: 0;
+  min-width: 0;
+}
+.offerPhotos figcaption {
+  font-size: 0.7rem;
+  overflow-wrap: anywhere;
+}
+.offerPhoto {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 2px solid var(--color-white);
+  border-radius: 0.5rem;
+}
+.extraPhotos {
+  margin-block-end: 1rem;
+}
+.extraPhotos summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+.card .benefitTitle {
+  color: inherit;
+}
+
+.catalogDetails {
+  margin-block: 1rem;
+  text-align: start;
+}
+.catalogDetails summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: 0.75rem;
+}
+.catalogDetails section {
+  margin-block: 1rem;
+}
+.catalogDetails h4 {
+  font-size: 1rem;
+  margin-block-end: 0.75rem;
+}
+.catalogFilters {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+.catalogFilters input,
+.catalogFilters select {
+  min-width: 0;
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  background: var(--color-white);
+  color: var(--color-gray-900);
+}
+.variantList {
+  display: grid;
+  gap: 0.75rem;
+}
+.variant {
+  display: flex;
+  align-items: start;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+.variant span {
+  display: grid;
+  gap: 0.35rem;
+}
+.variant input {
+  margin-block-start: 0.25rem;
+  flex-shrink: 0;
+}
+.variant small {
+  display: block;
+  line-height: 1.5;
+}
+.vendor {
+  padding-block: 0.75rem;
+  border-block-end: 1px solid currentColor;
+}
+:global(.dark) .catalogFilters input,
+:global(.dark) .catalogFilters select {
+  background: var(--color-gray-900);
+  color: var(--color-gray-100);
+}
+
+.vendorPhoto {
+  width: 7.5rem;
+  height: 7.5rem;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  margin-block-end: 0.5rem;
+}
+.catalogDetails {
+  color: var(--color-gray-800);
+}
+:global(.dark) .catalogDetails {
+  color: var(--color-gray-100);
+}
+.catalogDetails ul {
+  list-style: disc;
+  padding-inline-start: 1.25rem;
+  line-height: 1.8;
+}
+.catalogDetails summary:focus-visible,
+.variant:focus-within {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 3px;
 }

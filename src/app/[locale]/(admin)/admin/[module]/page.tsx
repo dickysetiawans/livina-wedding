@@ -27,8 +27,10 @@ export async function generateMetadata({
 }
 export default async function AdminModulePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; module: string }>;
+  searchParams: Promise<{ package_id?: string }>;
 }) {
   const { locale, module } = await params;
   setRequestLocale(locale);
@@ -39,5 +41,17 @@ export default async function AdminModulePage({
   if (module === "role-permissions")
     return <RolePermissionsManager context={context} />;
   if (!isModuleCode(module)) notFound();
-  return <AdminManager key={module} module={module} context={context} />;
+  const packageId = (await searchParams).package_id;
+  const initialPackageId =
+    typeof packageId === "string" && /^[0-9a-f-]{36}$/i.test(packageId)
+      ? packageId
+      : "";
+  return (
+    <AdminManager
+      key={module + initialPackageId}
+      module={module}
+      context={context}
+      initialPackageId={initialPackageId}
+    />
+  );
 }

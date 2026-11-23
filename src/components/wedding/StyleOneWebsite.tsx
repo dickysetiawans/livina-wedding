@@ -81,7 +81,11 @@ export default async function StyleOneWebsite({
           />
         )}
         {content.services.length > 0 && (
-          <WeddingServices services={content.services} />
+          <WeddingServices
+            services={content.services}
+            catalog={content.package_catalog}
+            settings={content.settings}
+          />
         )}
         {content.package_catalog && (
           <PackageShowcase

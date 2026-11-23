@@ -8,7 +8,6 @@ async function load(path,deps={}){
  const code=ts.transpileModule(await readFile(new URL(path,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
  const entry=new Module('packages-public-test.cjs');entry.require=name=>name in deps?deps[name]:name==='react/jsx-runtime'?jsxRuntime:(()=>{throw Error('Unexpected import '+name);})();entry._compile(code,'packages-public-test.cjs');return entry.exports;
 }
-const inquiry=await load('../src/lib/wedding/package-inquiry.ts');
 const catalogLib=await load('../src/lib/wedding/packages.ts');
 const categories=[{id:'national',name:'Nasional',has_subcategories:false,sort_order:0},{id:'adat',name:'Adat',has_subcategories:true,sort_order:1},{id:'empty',name:'Kosong',has_subcategories:false,sort_order:2}];
 const subcategories=[{id:'batak',category_id:'adat',name:'Batak',sort_order:0},{id:'bugis',category_id:'adat',name:'Bugis',sort_order:1}];
@@ -29,13 +28,13 @@ test('jenis paket tidak mengubah galeri; hanya jenis yang tersedia ditampilkan',
 });
 test('kedua tema menampilkan 4/8/sisa dan mereset pagination saat kategori/jenis berubah',async()=>{
  for(const tone of ['dark','light']){
- let state;const component=await load('../src/components/wedding/packages/PackageShowcase.tsx',{'./PackageInquiry':{default:stub},'@/lib/wedding/package-inquiry':inquiry,'react':{useState:initial=>[state??=initial,value=>state=value]},'next/image':{default:stub},'next-intl':{useTranslations:()=>key=>key},'@/lib/wedding/packages':catalogLib,'./PackageShowcase.module.css':{default:{}}});
+ let state;const component=await load('../src/components/wedding/packages/PackageShowcase.tsx',{'./PackageOffer':{default:stub},'react':{useState:initial=>[state??=initial,value=>state=value]},'next/image':{default:stub},'next-intl':{useTranslations:()=>key=>key},'@/lib/wedding/packages':catalogLib,'./PackageShowcase.module.css':{default:{}}});
  const render=()=>component.default({catalog,tone});let tree=render();assert.equal(tree.props['data-tone'],tone);
- for(const count of [4,8,9]){assert.equal(nodes(tree).filter(node=>node.type==='article').length,count);const more=nodes(tree).find(node=>node.type==='button'&&node.props.children==='showMore');if(count===9)assert.equal(more,undefined);else{more.props.onClick();tree=render();}}
- nodes(tree).find(node=>node.type==='button'&&node.props.children==='nonVenue').props.onClick();tree=render();assert.equal(nodes(tree).filter(node=>node.type==='article').length,1);assert.equal(nodes(tree).filter(node=>node.type==='figure').length,1);
- nodes(tree).find(node=>node.type==='button'&&node.props.children==='allIn').props.onClick();tree=render();assert.equal(nodes(tree).filter(node=>node.type==='article').length,4);
- nodes(tree).find(node=>node.type==='button'&&node.props.children==='Adat').props.onClick();tree=render();assert.equal(nodes(tree).find(node=>node.type==='h3').props.children,'b');assert.equal(nodes(tree).filter(node=>node.type==='figure').length,0);
- nodes(tree).find(node=>node.type==='button'&&node.props.children==='Bugis').props.onClick();tree=render();assert.equal(nodes(tree).find(node=>node.type==='h3').props.children,'g');
+ for(const count of [4,8,9]){assert.equal(nodes(tree).filter(node=>node.type===stub && node.props.item).length,count);const more=nodes(tree).find(node=>node.type==='button'&&node.props.children==='showMore');if(count===9)assert.equal(more,undefined);else{more.props.onClick();tree=render();}}
+ nodes(tree).find(node=>node.type==='button'&&node.props.children==='nonVenue').props.onClick();tree=render();assert.equal(nodes(tree).filter(node=>node.type===stub && node.props.item).length,1);assert.equal(nodes(tree).filter(node=>node.type==='figure').length,1);
+ nodes(tree).find(node=>node.type==='button'&&node.props.children==='allIn').props.onClick();tree=render();assert.equal(nodes(tree).filter(node=>node.type===stub && node.props.item).length,4);
+ nodes(tree).find(node=>node.type==='button'&&node.props.children==='Adat').props.onClick();tree=render();assert.equal(nodes(tree).find(node=>node.type===stub && node.props.item).props.item.name,'b');assert.equal(nodes(tree).filter(node=>node.type==='figure').length,0);
+ nodes(tree).find(node=>node.type==='button'&&node.props.children==='Bugis').props.onClick();tree=render();assert.equal(nodes(tree).find(node=>node.type===stub && node.props.item).props.item.name,'g');
  assert.equal(component.default({catalog:catalogLib.emptyCatalog,tone}),null);
  }
 });

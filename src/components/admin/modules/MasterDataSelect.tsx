@@ -8,7 +8,8 @@ import {
   type MasterOption,
 } from "@/lib/admin/client";
 interface MasterDataSelectProps {
-  table: "events" | "positions";
+  table:
+    "events" | "positions" | "services" | "packages" | "venues" | "vendors";
   id: string;
   name: string;
   value: string;
@@ -67,7 +68,15 @@ export default function MasterDataSelect({
               ? "masterLoading"
               : table === "events"
                 ? "chooseEvent"
-                : "choosePosition",
+                : table === "positions"
+                  ? "choosePosition"
+                  : table === "services"
+                    ? "chooseService"
+                    : table === "venues"
+                      ? "chooseVenue"
+                      : table === "vendors"
+                        ? "chooseVendor"
+                        : "choosePackage",
           )}
         </option>
         {value && !result.rows.some((row) => row.id === value) && (

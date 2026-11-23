@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { WeddingPackage } from "./packages";
+export interface PdfImage {
+  jpeg: Buffer;
+  width: number;
+  height: number;
+}
 interface PdfPackage extends WeddingPackage {
   group_label?: string;
 }
@@ -83,13 +88,35 @@ export function buildPackagePdf({
   brand,
   label,
   packages,
+  images = new Map<string, PdfImage>(),
 }: {
   brand: string;
   label: string;
   packages: PdfPackage[];
+  images?: Map<string, PdfImage>;
 }): Uint8Array {
   fonts ??= [fontData("Poppins-Regular"), fontData("Poppins-SemiBold")];
   const pages: string[][] = [];
+  const imageNames = new Map(
+    Array.from(images.keys(), (id, index) => [id, `Im${index + 1}`]),
+  );
+  const drawImage = (
+    id: string,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    wash = false,
+  ) => {
+    const image = images.get(id);
+    if (!image) return;
+    const scale = Math.max(width / image.width, height / image.height);
+    const w = image.width * scale,
+      h = image.height * scale;
+    commands.push(
+      `q ${wash ? "/PhotoWash gs " : ""}${x} ${y} ${width} ${height} re W n ${w} 0 0 ${h} ${x + (width - w) / 2} ${y + (height - h) / 2} cm /${imageNames.get(id)} Do Q`,
+    );
+  };
   let commands: string[] = [],
     y = 0;
   const text = (
@@ -149,6 +176,15 @@ export function buildPackagePdf({
   newPage();
   let group = "";
   for (const item of packages) {
+    const background =
+      item.background_media_id && images.has(item.background_media_id)
+        ? item.background_media_id
+        : null;
+    const photos = (item.photos ?? [])
+      .filter((photo) => images.has(photo.photo_media_id))
+      .slice(0, 3);
+    const imageHeight = photos.length ? 84 : 0;
+    if (y < 190 + imageHeight) newPage();
     if (item.group_label !== group) {
       group = item.group_label || "";
       if (y < 180) newPage();
@@ -159,16 +195,36 @@ export function buildPackagePdf({
       y -= 10;
     }
     const title = lines(item.name, 15, true),
-      benefits = item.benefits.flatMap((value) => lines("- " + value, 10));
+      benefits = [
+        ...item.benefits,
+        ...(item.sections ?? []).flatMap((section) => [
+          section.name,
+          ...section.benefits,
+        ]),
+        ...(item.variants ?? []).flatMap((variant) => [
+          `${variant.venue_name || variant.name} | ${variant.pax ? `${variant.pax} pax` : "Pax belum dicantumkan"}${variant.region ? ` | ${variant.region}` : ""} | Rp${new Intl.NumberFormat("id-ID").format(variant.price)}`,
+          ...(variant.notes ? [variant.notes] : []),
+        ]),
+        ...(item.vendors ?? []).flatMap((vendor) => [
+          `${vendor.category} - ${vendor.name} - ${vendor.is_included ? "Termasuk paket" : `Upgrade Rp${new Intl.NumberFormat("id-ID").format(vendor.price)}`}`,
+          ...[
+            vendor.instagram,
+            vendor.description,
+            vendor.notes !== vendor.description ? vendor.notes : null,
+          ].filter((text): text is string => Boolean(text)),
+        ]),
+      ].flatMap((value) => lines("- " + value, 10));
     let first = true;
     while (first || benefits.length) {
-      if (y < 170) newPage();
+      if (y < 190 + (first ? imageHeight : 0)) newPage();
       const head = first ? title : lines(item.name + " (lanjutan)", 15, true),
-        headerHeight = head.length * 23 + (first ? 40 : 12),
+        headerHeight = head.length * 23 + (first ? 40 + imageHeight : 12),
         capacity = Math.max(1, Math.floor((y - 65 - headerHeight - 30) / 17));
       const chunk = benefits.splice(0, capacity),
         height = headerHeight + chunk.length * 17 + 30;
       rounded(30, y - height, 535, height);
+      if (background)
+        drawImage(background, 38, y - height + 8, 519, height - 16, true);
       let at = y - 25;
       for (const row of head) {
         text(row, 48, at, 15, true);
@@ -176,11 +232,12 @@ export function buildPackagePdf({
       }
       if (first) {
         text(
-          new Intl.NumberFormat("id-ID", {
-            style: "currency",
-            currency: "IDR",
-            maximumFractionDigits: 0,
-          }).format(item.price),
+          (item.price_from ? "Mulai dari " : "") +
+            new Intl.NumberFormat("id-ID", {
+              style: "currency",
+              currency: "IDR",
+              maximumFractionDigits: 0,
+            }).format(item.price),
           48,
           at,
           13,
@@ -188,6 +245,19 @@ export function buildPackagePdf({
           "0.53 0.38 0.16",
         );
         at -= 25;
+        if (photos.length) {
+          const width = (499 - (photos.length - 1) * 8) / photos.length;
+          photos.forEach((photo, index) =>
+            drawImage(
+              photo.photo_media_id,
+              48 + index * (width + 8),
+              at - 62,
+              width,
+              70,
+            ),
+          );
+          at -= 84;
+        }
       }
       for (const row of chunk) {
         text(row, 48, at, 10);
@@ -223,13 +293,29 @@ export function buildPackagePdf({
       ]),
     );
   }
+  const imageResources: string[] = [];
+  for (const [id, image] of images) {
+    imageResources.push(`/${imageNames.get(id)} ${objects.length + 1} 0 R`);
+    objects.push(
+      Buffer.concat([
+        Buffer.from(
+          `<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.jpeg.length} >>\nstream\n`,
+        ),
+        image.jpeg,
+        Buffer.from("\nendstream"),
+      ]),
+    );
+  }
+  const xObjects = imageResources.length
+    ? `/XObject << ${imageResources.join(" ")} >>`
+    : "";
   const ids: number[] = [];
   pages.forEach((page) => {
     const id = objects.length + 1;
     ids.push(id);
     const stream = page.join("\n");
     objects.push(
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 6 0 R >> >> /Contents ${id + 1} 0 R >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 6 0 R >> /ExtGState << /PhotoWash << /Type /ExtGState /ca 0.12 >> >> ${xObjects} >> /Contents ${id + 1} 0 R >>`,
       `<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}\nendstream`,
     );
   });

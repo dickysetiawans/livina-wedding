@@ -18,6 +18,16 @@ export function withAdminPermissions(context: SessionContext): SessionContext {
     "templates",
     "events",
     "positions",
+    "venues",
+    "vendors",
+    "package_sections",
+    "package_variants",
+    "package_vendors",
+    "packages",
+    "package_categories",
+    "package_subcategories",
+    "package_gallery",
+    "package_photos",
   ])
     for (const action of ["read", "create", "update", "delete", "publish"])
       permissions.push(`${area}.${action}`);

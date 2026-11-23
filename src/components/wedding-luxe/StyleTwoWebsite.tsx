@@ -77,7 +77,11 @@ export default async function StyleTwoWebsite({
           />
         )}
         {content.services.length > 0 && (
-          <LuxeServices services={content.services} />
+          <LuxeServices
+            services={content.services}
+            catalog={content.package_catalog}
+            settings={content.settings}
+          />
         )}
         {content.hero.hero_video_url && (
           <LuxeFilm

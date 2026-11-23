@@ -39,11 +39,13 @@ export function packageMessage(
         ?.name || "-",
     jenis_paket: item.package_kind === "all_in" ? "All In" : "Non Venue",
     nama_paket: item.name,
-    harga: new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      maximumFractionDigits: 0,
-    }).format(item.price),
+    harga:
+      (item.price_from ? "Mulai dari " : "") +
+      new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0,
+      }).format(item.price),
     benefit: item.benefits.map((text) => "• " + text).join("\n"),
   };
   return template.replace(

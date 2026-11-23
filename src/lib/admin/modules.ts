@@ -15,7 +15,13 @@ export type ModuleCode =
   | "package_categories"
   | "package_subcategories"
   | "packages"
-  | "package_gallery";
+  | "package_gallery"
+  | "package_photos"
+  | "venues"
+  | "vendors"
+  | "package_sections"
+  | "package_variants"
+  | "package_vendors";
 export interface CrewAssignment {
   id: string;
   crew_id: string;
@@ -48,6 +54,10 @@ export interface AdminField {
     | "image"
     | "video"
     | "contacts"
+    | "venue"
+    | "vendor"
+    | "service"
+    | "package"
     | "event"
     | "package_category"
     | "package_subcategory"
@@ -68,6 +78,78 @@ export interface ModuleDefinition {
   fields: AdminField[];
 }
 export const modules: Record<ModuleCode, ModuleDefinition> = {
+  venues: {
+    table: "venues",
+    permission: "venues",
+    sort: "sort_order",
+    columns: ["name", "region", "sort_order"],
+    fields: [
+      { key: "name", type: "text", required: true, max: 150 },
+      { key: "region", type: "text", required: true, max: 150 },
+      { key: "address", type: "textarea", max: 1000 },
+      { key: "sort_order", type: "number", required: true },
+    ],
+  },
+  vendors: {
+    table: "vendors",
+    permission: "vendors",
+    sort: "sort_order",
+    columns: ["name", "vendor_category", "instagram", "sort_order"],
+    fields: [
+      { key: "photo_media_id", type: "image" },
+      { key: "name", type: "text", required: true, max: 150 },
+      { key: "vendor_category", type: "text", required: true, max: 100 },
+      { key: "instagram", type: "text", max: 150 },
+      { key: "description", type: "textarea", max: 2000 },
+      { key: "sort_order", type: "number", required: true },
+    ],
+  },
+  package_sections: {
+    table: "package_sections",
+    permission: "package_sections",
+    sort: "sort_order",
+    columns: ["name", "sort_order", "status"],
+    fields: [
+      { key: "package_id", type: "package", required: true },
+      { key: "name", type: "text", required: true, max: 150 },
+      { key: "benefits", type: "benefits", required: true },
+      { key: "review_note", type: "textarea", max: 2000 },
+      { key: "sort_order", type: "number", required: true },
+      { key: "status", type: "status" },
+    ],
+  },
+  package_variants: {
+    table: "package_variants",
+    permission: "package_variants",
+    sort: "sort_order",
+    columns: ["name", "pax", "price", "sort_order", "status"],
+    fields: [
+      { key: "package_id", type: "package", required: true },
+      { key: "name", type: "text", required: true, max: 150 },
+      { key: "pax", type: "number", required: true },
+      { key: "venue_id", type: "venue" },
+      { key: "price", type: "number", required: true },
+      { key: "notes", type: "textarea", max: 2000 },
+      { key: "sort_order", type: "number", required: true },
+      { key: "status", type: "status" },
+    ],
+  },
+  package_vendors: {
+    table: "package_vendors",
+    permission: "package_vendors",
+    sort: "sort_order",
+    columns: ["name", "is_included", "price", "sort_order", "status"],
+    fields: [
+      { key: "package_id", type: "package", required: true },
+      { key: "name", type: "text", required: true, max: 150 },
+      { key: "vendor_id", type: "vendor", required: true },
+      { key: "is_included", type: "checkbox" },
+      { key: "price", type: "number", required: true },
+      { key: "notes", type: "textarea", max: 2000 },
+      { key: "sort_order", type: "number", required: true },
+      { key: "status", type: "status" },
+    ],
+  },
   package_categories: {
     table: "package_categories",
     permission: "package_categories",
@@ -111,7 +193,24 @@ export const modules: Record<ModuleCode, ModuleDefinition> = {
       { key: "subcategory_id", type: "package_subcategory" },
       { key: "package_kind", type: "package_kind", required: true },
       { key: "price", type: "number", required: true },
+      { key: "price_from", type: "checkbox" },
       { key: "benefits", type: "benefits", required: true },
+      { key: "service_id", type: "service" },
+      { key: "background_media_id", type: "image" },
+      { key: "sort_order", type: "number", required: true },
+      { key: "status", type: "status" },
+    ],
+  },
+  package_photos: {
+    table: "package_photos",
+    permission: "package_photos",
+    sort: "sort_order",
+    columns: ["name", "package_name", "status", "sort_order"],
+    fields: [
+      { key: "package_id", type: "package", required: true },
+      { key: "name", type: "text", required: true, max: 150 },
+      { key: "photo_media_id", type: "image", required: true },
+      { key: "caption", type: "textarea", max: 1000 },
       { key: "sort_order", type: "number", required: true },
       { key: "status", type: "status" },
     ],
@@ -411,6 +510,10 @@ export function validateAdminValues(
         "image",
         "video",
         "event",
+        "package",
+        "service",
+        "venue",
+        "vendor",
         "package_category",
         "package_subcategory",
       ].includes(field.type) &&

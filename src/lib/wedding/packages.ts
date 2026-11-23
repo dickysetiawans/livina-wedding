@@ -1,3 +1,28 @@
+export interface PackageSection {
+  id: string;
+  name: string;
+  benefits: string[];
+}
+export interface PackageVariant {
+  id: string;
+  name: string;
+  pax: number;
+  price: number;
+  notes: string | null;
+  venue_name: string | null;
+  region: string | null;
+}
+export interface PackageVendor {
+  photo_media_id?: string | null;
+  id: string;
+  name: string;
+  category: string;
+  instagram: string | null;
+  description: string | null;
+  is_included: boolean;
+  price: number;
+  notes: string | null;
+}
 export interface PackageCategory {
   id: string;
   name: string;
@@ -10,13 +35,26 @@ export interface PackageSubcategory {
   name: string;
   sort_order: number;
 }
+export interface PackageImage {
+  id: string;
+  name: string;
+  photo_media_id: string;
+  caption: string | null;
+}
 export interface WeddingPackage {
+  sections?: PackageSection[];
+  variants?: PackageVariant[];
+  vendors?: PackageVendor[];
+  service_id?: string | null;
+  background_media_id?: string | null;
+  photos?: PackageImage[];
   id: string;
   name: string;
   category_id: string;
   subcategory_id: string | null;
   package_kind: "all_in" | "non_venue";
   price: number;
+  price_from?: boolean;
   benefits: string[];
   sort_order: number;
 }

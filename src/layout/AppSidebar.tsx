@@ -34,6 +34,37 @@ export default function AppSidebar({ permissions, role }: AppSidebarProps) {
       key: "content",
       items: [
         {
+          key: "venues",
+          href: "/admin/venues",
+          permission: "venues.read",
+          Icon: ListIcon,
+        },
+        {
+          key: "vendors",
+          href: "/admin/vendors",
+          permission: "vendors.read",
+          Icon: ListIcon,
+        },
+        {
+          key: "package_sections",
+          href: "/admin/package_sections",
+          permission: "package_sections.read",
+          Icon: ListIcon,
+        },
+        {
+          key: "package_variants",
+          href: "/admin/package_variants",
+          permission: "package_variants.read",
+          Icon: ListIcon,
+        },
+        {
+          key: "package_vendors",
+          href: "/admin/package_vendors",
+          permission: "package_vendors.read",
+          Icon: ListIcon,
+        },
+
+        {
           key: "package_categories",
           href: "/admin/package_categories",
           permission: "package_categories.read",
@@ -55,6 +86,12 @@ export default function AppSidebar({ permissions, role }: AppSidebarProps) {
           key: "package_gallery",
           href: "/admin/package_gallery",
           permission: "package_gallery.read",
+          Icon: ListIcon,
+        },
+        {
+          key: "package_photos",
+          href: "/admin/package_photos",
+          permission: "package_photos.read",
           Icon: ListIcon,
         },
 

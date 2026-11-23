@@ -1,4 +1,5 @@
 "use client";
+import CatalogNavigation from "./CatalogNavigation";
 import PendingPhotosProvider, {
   usePendingPhotos,
 } from "@/components/media/PendingPhotosProvider";
@@ -17,11 +18,12 @@ import {
   type ModuleCode,
   type AdminValue,
 } from "@/lib/admin/modules";
-import { AdminApiError, saveAdmin } from "@/lib/admin/client";
+import { adminRequest, AdminApiError, saveAdmin } from "@/lib/admin/client";
 import PackageClassification from "./PackageClassification";
 import AdminFieldControl from "./AdminFieldControl";
 
 interface AdminEditorProps {
+  initialPackageId?: string;
   inline?: boolean;
   readOnly?: boolean;
   module: ModuleCode;
@@ -32,6 +34,7 @@ interface AdminEditorProps {
   onSaved: () => void;
 }
 function AdminEditorForm({
+  initialPackageId,
   inline = false,
   readOnly = false,
   module,
@@ -52,6 +55,10 @@ function AdminEditorForm({
   };
   const [value, setValue] = useState<AdminValues>(() => ({
     ...emptyValues(module),
+    ...(initialPackageId &&
+    modules[module].fields.some((field) => field.key === "package_id")
+      ? { package_id: initialPackageId }
+      : {}),
     ...record,
   }));
   const [needsSubcategory, setNeedsSubcategory] = useState(false);
@@ -94,6 +101,24 @@ function AdminEditorForm({
       setBusy(false);
     }
   }
+  async function publishCatalog() {
+    if (!record || locked.current) return;
+    locked.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      await adminRequest("rest/v1/rpc/publish_package_catalog", "POST", {
+        p_package_id: record.id,
+        p_status: "published",
+      });
+      onSaved();
+    } catch (error) {
+      setError(error instanceof AdminApiError ? error.code : "network");
+    } finally {
+      locked.current = false;
+      setBusy(false);
+    }
+  }
   function change(key: string, next: AdminValue) {
     setValue((current) => ({
       ...current,
@@ -106,6 +131,13 @@ function AdminEditorForm({
   }
   const content = (
     <form ref={form} onSubmit={submit} noValidate className="space-y-5">
+      {module === "packages" && record && (
+        <CatalogNavigation
+          module={module}
+          permissions={permissions}
+          packageId={record.id}
+        />
+      )}
       {module === "users" && !record && (
         <p className="rounded-lg bg-brand-50 p-3 text-sm text-brand-700 dark:bg-brand-950 dark:text-brand-200">
           {t("inviteHint")}
@@ -222,6 +254,33 @@ function AdminEditorForm({
           {t(`errors.${error}`)}
         </p>
       )}
+      {module === "packages" &&
+        record &&
+        !readOnly &&
+        [
+          "packages",
+          "package_sections",
+          "package_variants",
+          "package_vendors",
+        ].every((area) =>
+          ["publish", "update"].every((action) =>
+            permissions.includes(`${area}.${action}`),
+          ),
+        ) && (
+          <div className="space-y-2">
+            <p className="text-sm text-gray-600 dark:text-gray-300">
+              {t("publishCatalogHint")}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy || mediaBusy}
+              onClick={publishCatalog}
+            >
+              {t("publishCatalog")}
+            </Button>
+          </div>
+        )}
       <div className="flex flex-wrap justify-end gap-3">
         {!inline && (
           <Button

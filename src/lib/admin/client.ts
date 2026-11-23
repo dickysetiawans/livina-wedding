@@ -72,6 +72,7 @@ export async function adminRequest<T>(
   return result as T;
 }
 export interface AdminQuery {
+  packageId?: string;
   page: number;
   perPage: number;
   search: string;
@@ -106,7 +107,13 @@ export async function listAdmin(
     p_search: query.search.trim(),
     p_sort_by: definition.sort,
     p_sort_order: query.direction,
-    p_filters: query.status ? { status: query.status } : {},
+    p_filters: {
+      ...(query.status ? { status: query.status } : {}),
+      ...(query.packageId &&
+      definition.fields.some((field) => field.key === "package_id")
+        ? { package_id: query.packageId }
+        : {}),
+    },
   });
 }
 export async function allAccessRows(
@@ -170,12 +177,26 @@ export interface MasterOption {
 }
 export async function masterOptions(
   table:
-    "events" | "positions" | "package_categories" | "package_subcategories",
+    | "events"
+    | "positions"
+    | "package_categories"
+    | "package_subcategories"
+    | "services"
+    | "packages"
+    | "venues"
+    | "vendors",
 ): Promise<MasterOption[]> {
+  const select =
+    table === "services"
+      ? "id,name:title,sort_order"
+      : table === "package_categories" || table === "package_subcategories"
+        ? "*"
+        : "id,name,sort_order";
+  const nameColumn = table === "services" ? "title" : "name";
   const result: MasterOption[] = [];
   for (let offset = 0; offset < 10000; offset += 1000) {
     const rows = await adminRequest<MasterOption[]>(
-      `rest/v1/${table}?select=${table.startsWith("package_") ? "*" : "id,name,sort_order"}&order=sort_order.asc,name.asc,id.asc&limit=1000&offset=${offset}`,
+      `rest/v1/${table}?select=${select}&order=sort_order.asc,${nameColumn}.asc,id.asc&limit=1000&offset=${offset}`,
     );
     result.push(...rows);
     if (rows.length < 1000) return result;

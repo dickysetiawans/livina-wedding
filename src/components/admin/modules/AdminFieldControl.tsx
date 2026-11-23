@@ -81,10 +81,26 @@ export default function AdminFieldControl({
         <option value="non_venue">{t("nonVenue")}</option>
       </select>
     );
-  else if (field.type === "event")
+  else if (
+    field.type === "venue" ||
+    field.type === "vendor" ||
+    field.type === "event" ||
+    field.type === "service" ||
+    field.type === "package"
+  )
     control = (
       <MasterDataSelect
-        table="events"
+        table={
+          field.type === "venue"
+            ? "venues"
+            : field.type === "vendor"
+              ? "vendors"
+              : field.type === "service"
+                ? "services"
+                : field.type === "package"
+                  ? "packages"
+                  : "events"
+        }
         id={id}
         name={field.key}
         value={typeof value === "string" ? value : ""}
@@ -129,7 +145,7 @@ export default function AdminFieldControl({
           cropAspect={
             field.key === "logo_media_id"
               ? 1
-              : field.key === "hero_poster_id"
+              : ["hero_poster_id", "background_media_id"].includes(field.key)
                 ? 16 / 9
                 : 4 / 3
           }

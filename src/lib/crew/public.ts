@@ -42,7 +42,10 @@ export async function publicCrew(): Promise<{
     return { members: [], failed: true };
   }
 }
-export async function publicPhotoUrl(path: string): Promise<string> {
+export async function publicPhotoUrl(
+  path: string,
+  signal = AbortSignal.timeout(15000),
+): Promise<string> {
   const safePath = path.split("/").map(encodeURIComponent).join("/");
   const response = await fetch(
     `${base}/storage/v1/object/sign/organizer-media/${safePath}`,
@@ -51,7 +54,7 @@ export async function publicPhotoUrl(path: string): Promise<string> {
       headers: { apikey: key, "Content-Type": "application/json" },
       body: JSON.stringify({ expiresIn: 60 }),
       cache: "no-store",
-      signal: AbortSignal.timeout(15000),
+      signal,
     },
   );
   if (!response.ok) throw new Error("PUBLIC_PHOTO_UNAVAILABLE");

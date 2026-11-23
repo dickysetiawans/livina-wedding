@@ -1,5 +1,8 @@
 "use client";
 
+import PackageOffer from "@/components/wedding/packages/PackageOffer";
+import type { PackageCatalog } from "@/lib/wedding/packages";
+import type { WeddingContent } from "@/lib/wedding/content";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRightIcon } from "@/icons";
@@ -8,8 +11,14 @@ import styles from "./Wedding.module.css";
 
 interface WeddingServicesProps {
   services: WeddingService[];
+  catalog?: PackageCatalog;
+  settings?: WeddingContent["settings"];
 }
-export default function WeddingServices({ services }: WeddingServicesProps) {
+export default function WeddingServices({
+  services,
+  catalog,
+  settings = null,
+}: WeddingServicesProps) {
   const t = useTranslations("wedding");
   const [active, setActive] = useState<string | null>(null);
   const rows = services;
@@ -56,6 +65,17 @@ export default function WeddingServices({ services }: WeddingServicesProps) {
                 {row.highlight && (
                   <p className={styles.serviceHighlight}>{row.highlight}</p>
                 )}
+                {active === row.id &&
+                  catalog?.packages
+                    .filter((item) => item.service_id === row.id)
+                    .map((item) => (
+                      <PackageOffer
+                        key={item.id}
+                        item={item}
+                        catalog={catalog}
+                        settings={settings}
+                      />
+                    ))}
               </div>
             </article>
           ))}

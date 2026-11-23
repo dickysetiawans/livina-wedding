@@ -1217,7 +1217,13 @@
       "package_categories": "Kategori Paket",
       "package_subcategories": "Subkategori Paket",
       "packages": "Paket",
-      "package_gallery": "Galeri Paket"
+      "package_gallery": "Galeri Paket",
+      "package_photos": "Foto Paket",
+      "venues": "Venue",
+      "vendors": "Vendor",
+      "package_sections": "Rincian & Ketentuan Paket",
+      "package_variants": "Harga & Venue Paket",
+      "package_vendors": "Vendor Paket"
     },
     "descriptions": {
       "users": "Kelola akun pengelola. Setiap pengguna mempunyai tepat satu role. Akun baru menerima undangan untuk membuat kata sandi.",
@@ -1231,7 +1237,13 @@
       "package_categories": "Kelola kategori paket, urutan, status aktif, dan penggunaan subkategori.",
       "package_subcategories": "Kelola pilihan turunan pada kategori paket yang menggunakan subkategori.",
       "packages": "Kelola harga All In/Non Venue beserta benefit untuk setiap kategori dan subkategori.",
-      "package_gallery": "Kelola foto berdasarkan kategori/subkategori paket. Pilih dan crop foto, lalu tekan Simpan."
+      "package_gallery": "Kelola foto berdasarkan kategori/subkategori paket. Pilih dan crop foto, lalu tekan Simpan.",
+      "package_photos": "Tambah dan urutkan foto khusus untuk setiap paket.",
+      "venues": "Kelola nama venue, wilayah, dan alamat. Harga per pax dikelola melalui Harga & Venue Paket.",
+      "vendors": "Kelola vendor makeup, busana, dan dokumentasi beserta foto dan informasi kontak.",
+      "package_sections": "Kelola seluruh kelompok benefit, menu, bonus, catatan paket, dan mekanisme booking. Catatan pemeriksaan hanya terlihat oleh admin.",
+      "package_variants": "Kelola harga setiap pilihan paket, jumlah tamu, dan venue. Jumlah tamu 0 menandakan belum dicantumkan dalam sumber.",
+      "package_vendors": "Atur vendor bawaan dan pilihan upgrade beserta biaya dan keterangannya untuk setiap paket."
     },
     "fields": {
       "name": "Nama",
@@ -1281,7 +1293,22 @@
       "benefits": "Daftar benefit",
       "caption": "Keterangan foto",
       "package_inquiry_template": "Template pesan pertanyaan paket",
-      "crew_assignments": "Crew yang bertugas"
+      "crew_assignments": "Crew yang bertugas",
+      "service_id": "Layanan terkait (opsional)",
+      "background_media_id": "Foto latar paket (opsional)",
+      "package_id": "Paket",
+      "package_name": "Paket",
+      "price_from": "Harga mulai dari",
+      "region": "Wilayah",
+      "address": "Alamat",
+      "vendor_category": "Kategori vendor",
+      "instagram": "Instagram",
+      "review_note": "Catatan pemeriksaan admin",
+      "pax": "Jumlah tamu (0 jika belum tercantum)",
+      "venue_id": "Venue",
+      "notes": "Keterangan",
+      "vendor_id": "Vendor",
+      "is_included": "Vendor bawaan paket"
     },
     "hints": {
       "email": "Saat edit, email mengikuti akun Supabase Auth dan tidak diubah melalui profil.",
@@ -1431,7 +1458,14 @@
     "eventPosition": "Jabatan saat event",
     "assignmentPhoto": "Foto saat event (opsional)",
     "assignmentVideo": "Video saat event (opsional)",
-    "addAssignment": "Tambah Crew bertugas"
+    "addAssignment": "Tambah Crew bertugas",
+    "chooseService": "Pilih layanan",
+    "choosePackage": "Pilih paket",
+    "publishCatalog": "Publikasikan paket & seluruh rincian tersimpan",
+    "publishCatalogHint": "Simpan perubahan form terlebih dahulu. Tombol ini menerbitkan paket beserta rincian benefit, harga, venue, dan vendor yang sudah tersimpan. Periksa catatan pemeriksaan sebelum publikasi.",
+    "catalogNavigation": "Kelola katalog paket",
+    "chooseVenue": "Pilih venue",
+    "chooseVendor": "Pilih vendor"
   },
   "websiteSettings": {
     "intro": "Satu pengaturan untuk Style 1 dan Style 2: identitas, video utama, bagian Cinta dalam setiap detail, serta daftar kontak. Terbitkan agar perubahan tampil di website.",
@@ -1470,6 +1504,23 @@
     "chooseContact": "Hubungi tim Livina",
     "noContacts": "Kontak WhatsApp belum tersedia.",
     "messageHint": "Pesan otomatis terisi di WhatsApp. Anda dapat memeriksanya sebelum menekan Kirim.",
-    "defaultMessage": "Halo Kak {nama_kontak}, selamat {sapaan}.\nSaya tertarik dengan paket berikut:\n\nKategori: {kategori}\nSubkategori: {subkategori}\nJenis: {jenis_paket}\nNama paket: {nama_paket}\nHarga: {harga}\n\nBenefit:\n{benefit}\n\nApakah paket dan harga tersebut masih berlaku? Boleh saya mendapatkan informasi lebih lanjut? Terima kasih."
+    "defaultMessage": "Halo Kak {nama_kontak}, selamat {sapaan}.\nSaya tertarik dengan paket berikut:\n\nKategori: {kategori}\nSubkategori: {subkategori}\nJenis: {jenis_paket}\nNama paket: {nama_paket}\nHarga: {harga}\n\nBenefit:\n{benefit}\n\nApakah paket dan harga tersebut masih berlaku? Boleh saya mendapatkan informasi lebih lanjut? Terima kasih.",
+    "morePhotos": "Lihat semua foto",
+    "fromPrice": "Mulai dari {price}",
+    "details": "Lihat detail paket",
+    "variants": "Harga & pilihan venue",
+    "vendors": "Pilihan vendor",
+    "included": "Termasuk paket",
+    "upgrade": "Tambahan biaya",
+    "searchOffers": "Cari venue atau wilayah",
+    "allPax": "Semua jumlah tamu",
+    "allRegions": "Semua wilayah",
+    "unknownPax": "Pax belum dicantumkan",
+    "noOffers": "Tidak ada pilihan yang cocok",
+    "pax": "{count} pax",
+    "region": "Wilayah",
+    "validity": "Konfirmasi ketersediaan paket dan tanggal acara",
+    "selectedOffer": "Pilihan paket",
+    "noUpgradePrice": "Biaya mengikuti pilihan dan konfirmasi vendor"
   }
 }

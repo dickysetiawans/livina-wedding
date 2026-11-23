@@ -34,10 +34,18 @@ export async function GET(request: Request) {
         .filter(Boolean)
         .join(" / "),
     }));
+  const images = packages.some(
+    (item) => item.background_media_id || item.photos?.length,
+  )
+    ? await (
+        await import("@/lib/wedding/package-pdf-images")
+      ).packagePdfImages(packages, request.signal)
+    : undefined;
   const pdf = buildPackagePdf({
     brand: content.settings?.brand_name || "Livina Wedding",
     label: "Koleksi Paket Pernikahan",
     packages,
+    images,
   });
   return new Response(pdf as BodyInit, {
     headers: {

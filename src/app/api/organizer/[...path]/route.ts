@@ -25,6 +25,8 @@ async function handle(request: Request, params: Promise<{ path: string[] }>) {
     (code) => modules[code].table === collection,
   );
   const allowed =
+    (path === "rest/v1/rpc/publish_package_catalog" &&
+      request.method === "POST") ||
     (path === "rest/v1/rpc/list_data" && request.method === "POST") ||
     (path === "rest/v1/rpc/session_context" && request.method === "POST") ||
     ((collection === "team_members" || Boolean(moduleCode)) &&
@@ -99,6 +101,18 @@ async function handle(request: Request, params: Promise<{ path: string[] }>) {
       body = JSON.stringify(
         adminPayload(moduleCode, input, request.method === "PATCH"),
       );
+    }
+    if (path === "rest/v1/rpc/publish_package_catalog") {
+      const input = JSON.parse(body || "{}");
+      if (
+        !uuidPattern.test(input.p_package_id || "") ||
+        !["draft", "published"].includes(input.p_status)
+      )
+        return Response.json(null, { status: 422, headers: privateHeaders });
+      body = JSON.stringify({
+        p_package_id: input.p_package_id,
+        p_status: input.p_status,
+      });
     }
     if (path === "rest/v1/rpc/set_role_permissions") {
       const input = JSON.parse(body || "{}");

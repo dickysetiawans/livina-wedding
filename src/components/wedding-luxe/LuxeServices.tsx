@@ -1,4 +1,7 @@
 "use client";
+import PackageOffer from "@/components/wedding/packages/PackageOffer";
+import type { PackageCatalog } from "@/lib/wedding/packages";
+import type { WeddingContent } from "@/lib/wedding/content";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRightIcon } from "@/icons";
@@ -7,8 +10,12 @@ import styles from "./Luxe.module.css";
 
 export default function LuxeServices({
   services,
+  catalog,
+  settings = null,
 }: {
   services: WeddingService[];
+  catalog?: PackageCatalog;
+  settings?: WeddingContent["settings"];
 }) {
   const t = useTranslations("wedding");
   const l = useTranslations("luxe");
@@ -68,6 +75,16 @@ export default function LuxeServices({
             {current.highlight && (
               <p className={styles.serviceHighlight}>{current.highlight}</p>
             )}
+            {catalog?.packages
+              .filter((item) => item.service_id === current.id)
+              .map((item) => (
+                <PackageOffer
+                  key={item.id}
+                  item={item}
+                  catalog={catalog}
+                  settings={settings}
+                />
+              ))}
             <a href="#contact" className={styles.textLink}>
               {l("nav.contact")}
               <ArrowRightIcon className="size-5 rtl:rotate-180" />
