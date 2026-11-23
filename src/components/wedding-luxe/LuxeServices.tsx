@@ -80,6 +80,7 @@ export default function LuxeServices({
               .map((item) => (
                 <PackageOffer
                   key={item.id}
+                  tone="light"
                   item={item}
                   catalog={catalog}
                   settings={settings}

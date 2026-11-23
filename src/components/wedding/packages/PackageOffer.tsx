@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import PackageDetails from "./PackageDetails";
-import type { PackageVariant } from "@/lib/wedding/packages";
+import { Link, usePathname } from "@/i18n/navigation";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { shortPrice } from "@/lib/wedding/package-inquiry";
@@ -12,7 +10,6 @@ import type {
   PackageImage,
   WeddingPackage,
 } from "@/lib/wedding/packages";
-import PackageInquiry from "./PackageInquiry";
 import styles from "./PackageShowcase.module.css";
 
 function PhotoGrid({ photos }: { photos: PackageImage[] }) {
@@ -39,28 +36,25 @@ function PhotoGrid({ photos }: { photos: PackageImage[] }) {
 
 export default function PackageOffer({
   item,
-  catalog,
-  settings,
+  tone = "dark",
 }: {
   item: WeddingPackage;
   catalog: PackageCatalog;
   settings: WeddingContent["settings"];
+  tone?: "dark" | "light";
 }) {
   const t = useTranslations("weddingPackages");
-  const [selected, setSelected] = useState<PackageVariant | null>(null);
+  const pathname = usePathname();
   const photos = item.photos ?? [];
-  const choice = selected
-    ? {
-        ...item,
-        name: `${item.name} / ${selected.venue_name || selected.name}${selected.pax ? ` / ${selected.pax} pax` : ""}`,
-        price: selected.price,
-        price_from: false,
-        benefits: [
-          ...item.benefits,
-          ...(selected.notes ? [selected.notes] : []),
-        ],
-      }
-    : item;
+  const source =
+    pathname === "/style-1" || pathname === "/style-2"
+      ? pathname.slice(1)
+      : "home";
+  const detailHref = {
+    pathname: `/paket/${item.id}`,
+    query: { style: tone === "light" ? "style-2" : "style-1", from: source },
+  };
+  const hasVariants = Boolean(item.variants?.length);
   const price = shortPrice(item.price);
   return (
     <article
@@ -83,12 +77,18 @@ export default function PackageOffer({
       <p className={styles.price}>
         {item.price_from ? t("fromPrice", { price }) : price}
       </p>
-      <p className={styles.benefitTitle}>{t("benefits")}</p>
-      <ul>
-        {item.benefits.map((benefit, index) => (
-          <li key={index}>{benefit}</li>
-        ))}
-      </ul>
+      {hasVariants ? (
+        <p className={styles.offerIntro}>{t("offerIntro")}</p>
+      ) : (
+        <>
+          <p className={styles.benefitTitle}>{t("benefits")}</p>
+          <ul>
+            {item.benefits.map((benefit, index) => (
+              <li key={index}>{benefit}</li>
+            ))}
+          </ul>
+        </>
+      )}
       {photos.length > 0 && <PhotoGrid photos={photos.slice(0, 3)} />}
       {photos.length > 3 && (
         <details className={styles.extraPhotos}>
@@ -96,17 +96,9 @@ export default function PackageOffer({
           <PhotoGrid photos={photos.slice(3)} />
         </details>
       )}
-      <PackageDetails
-        item={item}
-        selectedId={selected?.id}
-        onSelect={setSelected}
-      />
-      {selected && (
-        <p>
-          {t("selectedOffer")} - {choice.name} - {shortPrice(choice.price)}
-        </p>
-      )}
-      <PackageInquiry item={choice} catalog={catalog} settings={settings} />
+      <Link href={detailHref} className={styles.cardAction}>
+        {t("details")}
+      </Link>
     </article>
   );
 }

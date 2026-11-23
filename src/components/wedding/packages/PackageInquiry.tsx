@@ -11,10 +11,14 @@ export default function PackageInquiry({
   item,
   catalog,
   settings,
+  className,
+  label,
 }: {
   item: WeddingPackage;
   catalog: PackageCatalog;
   settings: WeddingContent["settings"];
+  className?: string;
+  label?: string;
 }) {
   const t = useTranslations("weddingPackages"),
     modal = useModal(),
@@ -26,10 +30,10 @@ export default function PackageInquiry({
     <>
       <button
         type="button"
-        className={styles.cardAction}
+        className={className || styles.cardAction}
         onClick={modal.openModal}
       >
-        {t("askPackage")}
+        {label || t("askPackage")}
       </button>
       {modal.isOpen && (
         <CrewDialog title={t("chooseContact")} onClose={modal.closeModal}>

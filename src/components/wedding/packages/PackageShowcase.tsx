@@ -143,6 +143,7 @@ export default function PackageShowcase({
         {visible.map((item) => (
           <PackageOffer
             key={item.id}
+            tone={tone}
             item={item}
             catalog={catalog}
             settings={settings}

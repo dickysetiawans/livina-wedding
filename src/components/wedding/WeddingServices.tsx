@@ -71,6 +71,7 @@ export default function WeddingServices({
                     .map((item) => (
                       <PackageOffer
                         key={item.id}
+                        tone={"dark"}
                         item={item}
                         catalog={catalog}
                         settings={settings}
