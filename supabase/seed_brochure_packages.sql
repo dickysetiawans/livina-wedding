@@ -53,7 +53,7 @@ BEGIN
     to_jsonb(offer.benefits), CASE WHEN offer.link_service THEN service_key END,
     next_order + offer.position, 'draft'
   FROM (VALUES
-    ('20261109-0002-4000-8000-000000000001', 'WO Full Day – Crew On The Day Batak', 'non_venue', 8500000, false,
+    ('20261109-0002-4000-8000-000000000001', 'WO Full Day', 'non_venue', 8500000, false,
       ARRAY[
         'Grup koordinasi semua vendor mulai H-30',
         'Satu kali final technical meeting di venue bersama vendor dan keluarga',

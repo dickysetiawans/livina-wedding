@@ -19,6 +19,7 @@ export type ModuleCode =
   | "package_photos"
   | "venues"
   | "vendors"
+  | "vendor_photos"
   | "package_sections"
   | "package_variants"
   | "package_vendors";
@@ -61,6 +62,7 @@ export interface AdminField {
     | "event"
     | "package_category"
     | "package_subcategory"
+    | "catering_source"
     | "package_kind"
     | "benefits"
     | "crew_assignments";
@@ -90,6 +92,20 @@ export const modules: Record<ModuleCode, ModuleDefinition> = {
       { key: "sort_order", type: "number", required: true },
     ],
   },
+  vendor_photos: {
+    table: "vendor_photos",
+    permission: "vendor_photos",
+    sort: "sort_order",
+    columns: ["name", "sort_order", "status"],
+    fields: [
+      { key: "vendor_id", type: "vendor", required: true },
+      { key: "name", type: "text", required: true, max: 150 },
+      { key: "photo_media_id", type: "image", required: true },
+      { key: "caption", type: "textarea", max: 1000 },
+      { key: "sort_order", type: "number", required: true },
+      { key: "status", type: "status" },
+    ],
+  },
   vendors: {
     table: "vendors",
     permission: "vendors",
@@ -101,6 +117,9 @@ export const modules: Record<ModuleCode, ModuleDefinition> = {
       { key: "vendor_category", type: "text", required: true, max: 100 },
       { key: "instagram", type: "text", max: 150 },
       { key: "description", type: "textarea", max: 2000 },
+      { key: "is_active", type: "checkbox" },
+      { key: "is_default", type: "checkbox" },
+      { key: "upgrade_price", type: "number", required: true },
       { key: "sort_order", type: "number", required: true },
     ],
   },
@@ -192,6 +211,7 @@ export const modules: Record<ModuleCode, ModuleDefinition> = {
       { key: "category_id", type: "package_category", required: true },
       { key: "subcategory_id", type: "package_subcategory" },
       { key: "package_kind", type: "package_kind", required: true },
+      { key: "catering_source", type: "catering_source" },
       { key: "price", type: "number", required: true },
       { key: "price_from", type: "checkbox" },
       { key: "benefits", type: "benefits", required: true },
@@ -379,11 +399,13 @@ export function emptyValues(module: ModuleCode): AdminValues {
               : 0
             : field.type === "status"
               ? "draft"
-              : field.type === "package_kind"
-                ? "all_in"
-                : ["image", "video"].includes(field.type)
-                  ? null
-                  : "",
+              : field.type === "catering_source"
+                ? "unspecified"
+                : field.type === "package_kind"
+                  ? "all_in"
+                  : ["image", "video"].includes(field.type)
+                    ? null
+                    : "",
     ]),
   );
 }
@@ -471,6 +493,14 @@ export function validateAdminValues(
       errors[field.key] = "invalid";
     if (field.type === "contacts") {
       if (!validWhatsAppContacts(item)) errors[field.key] = "contacts";
+      continue;
+    }
+    if (field.type === "catering_source") {
+      if (
+        item !== undefined &&
+        !["unspecified", "venue", "package", "none"].includes(String(item))
+      )
+        errors[field.key] = "invalid";
       continue;
     }
     if (field.type === "checkbox") {

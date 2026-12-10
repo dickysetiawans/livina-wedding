@@ -1,3 +1,4 @@
+import VendorShowcase from "@/components/wedding/vendors/VendorShowcase";
 import PackageShowcase from "@/components/wedding/packages/PackageShowcase";
 import { splitCrew } from "@/lib/wedding/crew";
 import WeddingOwner from "./WeddingOwner";
@@ -98,6 +99,9 @@ export default async function StyleOneWebsite({
         {crew.length > 0 && <WeddingCrew members={crew} />}
         {content.testimonials.length > 0 && (
           <WeddingGallery testimonials={content.testimonials} />
+        )}
+        {!!content.vendors?.length && (
+          <VendorShowcase vendors={content.vendors} tone="dark" />
         )}
         {sections.footer && <WeddingContact content={content} />}
       </main>

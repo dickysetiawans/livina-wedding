@@ -32,7 +32,9 @@ export interface WeddingTestimonial {
   full_review?: string;
   video_media_id?: string | null;
 }
+import type { PublicVendor } from "./vendors";
 export interface WeddingContent {
+  vendors?: PublicVendor[];
   package_catalog?: PackageCatalog;
   settings: {
     package_inquiry_template?: string | null;
@@ -64,8 +66,12 @@ export async function weddingContent(): Promise<WeddingContent> {
   };
   if (!publicConfigured) return empty;
   try {
-    const content = await publicRpc<WeddingContent>("public_content");
+    const [content, vendors] = await Promise.all([
+      publicRpc<WeddingContent>("public_content"),
+      publicRpc<PublicVendor[]>("public_vendors").catch(() => []),
+    ]);
     return {
+      vendors,
       package_catalog: content.package_catalog || emptyCatalog,
       settings: content.settings || null,
       services: content.services || [],

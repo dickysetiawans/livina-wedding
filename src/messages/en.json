@@ -1218,6 +1218,7 @@
       "package_subcategories": "Subkategori Paket",
       "packages": "Paket",
       "package_gallery": "Galeri Paket",
+      "vendor_photos": "Galeri Vendor",
       "package_photos": "Foto Paket",
       "venues": "Venue",
       "vendors": "Vendor",
@@ -1238,6 +1239,7 @@
       "package_subcategories": "Kelola pilihan turunan pada kategori paket yang menggunakan subkategori.",
       "packages": "Kelola harga All In/Non Venue beserta benefit untuk setiap kategori dan subkategori.",
       "package_gallery": "Kelola foto berdasarkan kategori/subkategori paket. Pilih dan crop foto, lalu tekan Simpan.",
+      "vendor_photos": "Unggah hasil karya dan tentukan vendor pemilik setiap foto.",
       "package_photos": "Tambah dan urutkan foto khusus untuk setiap paket.",
       "venues": "Kelola nama venue, wilayah, dan alamat. Harga per pax dikelola melalui Harga & Venue Paket.",
       "vendors": "Kelola vendor makeup, busana, dan dokumentasi beserta foto dan informasi kontak.",
@@ -1308,7 +1310,10 @@
       "venue_id": "Venue",
       "notes": "Keterangan",
       "vendor_id": "Vendor",
-      "is_included": "Vendor bawaan paket"
+      "is_included": "Vendor bawaan paket",
+      "upgrade_price": "Acuan biaya upgrade",
+      "is_default": "Vendor utama / Tim Livina",
+      "catering_source": "Penyedia catering"
     },
     "hints": {
       "email": "Saat edit, email mengikuti akun Supabase Auth dan tidak diubah melalui profil.",
@@ -1326,7 +1331,8 @@
       "benefits": "Satu baris untuk satu benefit. Gunakan Naik/Turun untuk mengatur urutan.",
       "category_id": "Kelola pilihan melalui Kategori Paket dan Subkategori Paket.",
       "package_kind": "Pilih All In atau Non Venue. Galeri dikelompokkan berdasarkan kategori/subkategori saja.",
-      "package_inquiry_template": "Kosongkan untuk pesan bawaan. Penanda: '{sapaan}', '{nama_kontak}', '{kategori}', '{subkategori}', '{jenis_paket}', '{nama_paket}', '{harga}', '{benefit}'."
+      "package_inquiry_template": "Kosongkan untuk pesan bawaan. Penanda: '{sapaan}', '{nama_kontak}', '{kategori}', '{subkategori}', '{jenis_paket}', '{nama_paket}', '{harga}', '{benefit}'.",
+      "catering_source": "Pilih sesuai penawaran yang sudah dikonfirmasi. Pilihan ini ditampilkan pada detail paket."
     },
     "add": "Tambah data",
     "edit": "Edit",
@@ -1465,7 +1471,11 @@
     "publishCatalogHint": "Simpan perubahan form terlebih dahulu. Tombol ini menerbitkan paket beserta rincian benefit, harga, venue, dan vendor yang sudah tersimpan. Periksa catatan pemeriksaan sebelum publikasi.",
     "catalogNavigation": "Kelola katalog paket",
     "chooseVenue": "Pilih venue",
-    "chooseVendor": "Pilih vendor"
+    "chooseVendor": "Pilih vendor",
+    "cateringUnspecified": "Belum ditentukan",
+    "cateringVenue": "Catering dari venue",
+    "cateringPackage": "Catering sesuai paket",
+    "cateringNone": "Tidak termasuk catering"
   },
   "websiteSettings": {
     "intro": "Satu pengaturan untuk Style 1 dan Style 2: identitas, video utama, bagian Cinta dalam setiap detail, serta daftar kontak. Terbitkan agar perubahan tampil di website.",
@@ -1546,6 +1556,25 @@
     "clearFilters": "Reset filter",
     "detailMeta": "{name} — rincian, harga, venue dan pilihan layanan Livina Wedding.",
     "variantNotes": "Keterangan penawaran",
-    "additionalBenefits": "Informasi layanan tambahan"
+    "additionalBenefits": "Informasi layanan tambahan",
+    "venueIncluded": "Venue termasuk dalam paket",
+    "venueCatering": "Catering disediakan oleh venue",
+    "totalPackagePrice": "Harga total paket",
+    "withoutVenueCatering": "Venue dan catering tidak termasuk"
+  },
+  "weddingVendors": {
+    "title": "Vendor & Hasil Karya",
+    "subtitle": "Kenali tim dan pilihan vendor untuk hari istimewa Anda.",
+    "all": "Semua",
+    "default": "Vendor utama / Tim Livina",
+    "upgrade": "Acuan upgrade +{price}",
+    "quote": "Harga sesuai pilihan paket",
+    "reference": "Biaya upgrade merupakan acuan brosur. Ketersediaan dan biaya akhir mengikuti paket yang dipilih.",
+    "view": "Lihat Hasil Karya",
+    "empty": "Foto hasil karya belum ditambahkan.",
+    "instagram": "Lihat Instagram",
+    "offers": "Pilihan pada paket",
+    "included": "Sudah termasuk",
+    "portfolio": "Hasil karya"
   }
 }

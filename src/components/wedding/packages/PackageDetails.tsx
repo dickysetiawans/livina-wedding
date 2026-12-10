@@ -16,6 +16,7 @@ import {
 } from "@/lib/wedding/package-detail";
 import PackageBenefitGroups from "./PackageBenefitGroups";
 import PackageVenueOptions from "./PackageVenueOptions";
+import PackageCateringNotice from "./PackageCateringNotice";
 import PackageInquiry from "./PackageInquiry";
 import styles from "./PackageDetailPage.module.css";
 interface Props {
@@ -72,6 +73,10 @@ export default function PackageDetails({
               {t(item.package_kind === "all_in" ? "allIn" : "nonVenue")}
             </p>
             <h1>{item.name}</h1>
+            <PackageCateringNotice
+              item={item}
+              className={styles.cateringNotice}
+            />
             <p className={styles.heroIntro}>{t("detailIntro")}</p>
             <p className={styles.startPrice}>
               {item.price_from && <span>{t("startingPrice")}</span>}

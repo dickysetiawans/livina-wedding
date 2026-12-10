@@ -111,6 +111,7 @@ test("detail link keeps the source theme and uses same-tab navigation for all en
       "next-intl": { useTranslations: () => (key) => key },
       "@/lib/wedding/package-inquiry": { shortPrice: (n) => String(n) },
       "./PackageShowcase.module.css": { default: styles },
+      "./PackageCateringNotice": { default: () => null },
     },
   );
   for (const source of ["/", "/style-1", "/style-2"]) {
@@ -132,4 +133,38 @@ test("detail link keeps the source theme and uses same-tab navigation for all en
       tone === "light" ? "style-2" : "style-1",
     );
   }
+});
+
+test("catering confirmation is shown only for All In offers explicitly supplied by venue", async () => {
+  const component = await load(
+    "../src/components/wedding/packages/PackageCateringNotice.tsx",
+    { "next-intl": { useTranslations: () => (key) => key } },
+  );
+  const item = { package_kind: "all_in", catering_source: "venue" };
+  const text = JSON.stringify(component.default({ item }));
+  for (const label of ["venueIncluded", "venueCatering", "totalPackagePrice"])
+    assert.ok(text.includes(label));
+  for (const source of [undefined, null, "unspecified", "package"])
+    assert.equal(
+      component.default({ item: { ...item, catering_source: source } }),
+      null,
+    );
+  assert.equal(
+    component.default({ item: { ...item, package_kind: "non_venue" } }),
+    null,
+  );
+  const choice = lib.selectedPackageOffer(
+    { ...seed[0], ...item, benefits: [] },
+    {
+      id: "cordela",
+      name: "Cordela",
+      venue_name: "Hotel Cordela Senen",
+      pax: 100,
+      price: 53850000,
+      notes: null,
+      region: null,
+    },
+  );
+  assert.equal(choice.price, 53850000);
+  assert.equal(choice.catering_source, "venue");
 });

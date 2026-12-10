@@ -10,6 +10,7 @@ import type {
   PackageImage,
   WeddingPackage,
 } from "@/lib/wedding/packages";
+import PackageCateringNotice from "./PackageCateringNotice";
 import styles from "./PackageShowcase.module.css";
 
 function PhotoGrid({ photos }: { photos: PackageImage[] }) {
@@ -77,6 +78,7 @@ export default function PackageOffer({
       <p className={styles.price}>
         {item.price_from ? t("fromPrice", { price }) : price}
       </p>
+      <PackageCateringNotice item={item} className={styles.cateringNotice} />
       {hasVariants ? (
         <p className={styles.offerIntro}>{t("offerIntro")}</p>
       ) : (

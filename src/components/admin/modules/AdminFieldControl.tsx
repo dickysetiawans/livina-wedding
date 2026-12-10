@@ -67,6 +67,22 @@ export default function AdminFieldControl({
         onChange={onChange}
       />
     );
+  else if (field.type === "catering_source")
+    control = (
+      <select
+        id={id}
+        name={field.key}
+        value={String(value || "unspecified")}
+        disabled={locked}
+        className={selectClass}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <option value="unspecified">{t("cateringUnspecified")}</option>
+        <option value="venue">{t("cateringVenue")}</option>
+        <option value="package">{t("cateringPackage")}</option>
+        <option value="none">{t("cateringNone")}</option>
+      </select>
+    );
   else if (field.type === "package_kind")
     control = (
       <select

@@ -42,6 +42,7 @@ export interface PackageImage {
   caption: string | null;
 }
 export interface WeddingPackage {
+  catering_source?: "unspecified" | "venue" | "package" | "none" | null;
   sections?: PackageSection[];
   variants?: PackageVariant[];
   vendors?: PackageVendor[];

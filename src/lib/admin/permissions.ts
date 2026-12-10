@@ -20,6 +20,7 @@ export function withAdminPermissions(context: SessionContext): SessionContext {
     "positions",
     "venues",
     "vendors",
+    "vendor_photos",
     "package_sections",
     "package_variants",
     "package_vendors",

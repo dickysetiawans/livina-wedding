@@ -1,3 +1,4 @@
+import VendorShowcase from "@/components/wedding/vendors/VendorShowcase";
 import PackageShowcase from "@/components/wedding/packages/PackageShowcase";
 import { splitCrew } from "@/lib/wedding/crew";
 import LuxeOwner from "./LuxeOwner";
@@ -101,6 +102,9 @@ export default async function StyleTwoWebsite({
         {crew.length > 0 && <LuxeCrew members={crew} preview={false} />}
         {content.testimonials.length > 0 && (
           <LuxeGallery testimonials={content.testimonials} />
+        )}
+        {!!content.vendors?.length && (
+          <VendorShowcase vendors={content.vendors} tone="light" />
         )}
         {sections.footer && <LuxeContact content={content} />}
       </main>

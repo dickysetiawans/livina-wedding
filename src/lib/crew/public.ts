@@ -9,7 +9,11 @@ export const publicConfigured = Boolean(
 
 export async function publicRpc<T>(
   name:
-    "public_crew" | "public_crew_photo" | "public_content" | "public_template",
+    | "public_crew"
+    | "public_crew_photo"
+    | "public_content"
+    | "public_template"
+    | "public_vendors",
   body: object = {},
   timeoutMs = 15000,
 ): Promise<T> {
