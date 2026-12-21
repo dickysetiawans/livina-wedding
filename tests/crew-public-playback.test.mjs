@@ -81,30 +81,9 @@ test('kedua style hanya menampilkan non-founder di The Crew',async()=>{
 test('Crew dengan founder saja tidak menampilkan section atau filter kosong',()=>{
  for(const component of [one,two])assert.equal(component.default({members:[founder],preview:false}),null);
 });
-async function heroWithPlayer({blocked=false,reduced=false,filmTitle="Film"}={}){
- const effects=[],updates=[];let index=0,play=0,pause=0;
- const player={play:()=>{play++;return blocked?Promise.reject(new Error('autoplay blocked')):Promise.resolve();},pause:()=>pause++};
- const component=await load('../src/components/wedding/WeddingHero.tsx',{'react':{useState:initial=>{const n=index++;return [initial,value=>updates.push([n,value])];},useRef:()=>({current:player}),useEffect:fn=>effects.push(fn)},'next-intl':{useTranslations:()=>translate},'next/image':{default:stub},'@/icons':{ChevronDownIcon:stub},'./Wedding.module.css':{default:{}}});
- const tree=component.default({title:'Livina',subtitle:'Love',video:'/api/wedding/media/video',poster:'/poster',filmTitle});
- const previous=globalThis.window;globalThis.window={matchMedia:()=>({matches:reduced})};let cleanup;
- try{cleanup=effects[0]();await new Promise(resolve=>setImmediate(resolve));}finally{globalThis.window=previous;}
- return {tree,player,updates,cleanup,play:()=>play,pause:()=>pause};
-}
-test('video Style 1 muted/autoplay/loop, tidak berhenti hanya karena scroll keluar layar',async()=>{
- const run=await heroWithPlayer();const video=nodes(run.tree).find(node=>node.type==='video');assert.equal(video.props.loop,true);assert.equal(video.props.muted,true);assert.equal(video.props.autoPlay,true);assert.equal(run.play(),1);assert.equal(run.pause(),0);assert.equal(run.player.loop,true);run.cleanup();assert.equal(run.pause(),1);
-});
-test('autoplay diblokir membuka kontrol, bukan mengganti video dengan poster error',async()=>{
- const run=await heroWithPlayer({blocked:true});assert.deepEqual(run.updates,[[1,true]]);run.cleanup();
- const reduced=await heroWithPlayer({reduced:true});assert.equal(reduced.play(),0);assert.equal(reduced.player.controls,true);
-});
-test('Style 2 tetap video dengan kontrol tanpa autoplay/loop',async()=>{
- const film=await load('../src/components/wedding-luxe/LuxeFilm.tsx',{'react':{useState:value=>[value,()=>{}]},'next-intl':{useTranslations:()=>translate},'next/image':{default:stub},'./Luxe.module.css':{default:{}}});
- const video=nodes(film.default({video:'/video',poster:'/poster',title:'Film'})).find(node=>node.type==='video');assert.equal(video.props.controls,true);assert.equal(video.props.loop,undefined);assert.equal(video.props.autoPlay,undefined);
-});
-
-
-test('teks film Style 1 menjadi blok sebelum section video, di luar lapisan sticky/media',async()=>{
- const run=await heroWithPlayer({filmTitle:'Cinta dalam setiap detail.'});const all=nodes(run.tree),title=all.find(node=>node.props?.id==='livina-film-title'),film=all.find(node=>node.props?.id==='livina-film');
- assert.equal(title.props.children,'Cinta dalam setiap detail.');assert.ok(all.indexOf(title)<all.indexOf(film));assert.equal(nodes(film).includes(title),false);run.cleanup();
- const empty=await heroWithPlayer({filmTitle:''});assert.equal(nodes(empty.tree).some(node=>node.props?.id==='livina-film-title'),false);empty.cleanup();
+test('hero links to the click-to-play slider and no longer mounts an autoplay player',async()=>{
+ const component=await load('../src/components/wedding/WeddingHero.tsx',{'next-intl':{useTranslations:()=>translate},'@/icons':{ChevronDownIcon:stub},'./Wedding.module.css':{default:{}}});
+ const tree=component.default({title:'Livina',subtitle:'Love',video:'/video',poster:'/poster'});
+ assert.equal(nodes(tree).some(n=>n.type==='video'),false);
+ assert.ok(nodes(tree).some(n=>n.type==='a'&&n.props.href==='#livina-film'));
 });

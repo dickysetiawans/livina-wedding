@@ -4,7 +4,10 @@ import type { WeddingContent } from "@/lib/wedding/content";
 import { useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { packageSelection, type PackageCatalog } from "@/lib/wedding/packages";
+import {
+  packageBrowseSelection,
+  type PackageCatalog,
+} from "@/lib/wedding/packages";
 import styles from "./PackageShowcase.module.css";
 interface Props {
   catalog: PackageCatalog;
@@ -22,8 +25,8 @@ export default function PackageShowcase({
     subcategory: string | null;
     kind: string;
     limit: number;
-  }>({ category: null, subcategory: null, kind: "all_in", limit: 4 });
-  const selected = packageSelection(
+  }>({ category: null, subcategory: null, kind: "all", limit: 4 });
+  const selected = packageBrowseSelection(
     catalog,
     state.category,
     state.subcategory,
@@ -42,7 +45,15 @@ export default function PackageShowcase({
     selected.category.name +
     (selected.subcategory ? ` / ${selected.subcategory.name}` : "");
   const kindLabel = (kind: string) =>
-    t(kind === "all_in" ? "allIn" : "nonVenue");
+    t(
+      kind === "all"
+        ? "allCoverage"
+        : kind === "all_in"
+          ? "coverageAllIn"
+          : kind === "without_catering"
+            ? "coverageWithoutCatering"
+            : "coverageNonVenue",
+    );
   const pdfUrl = "/api/wedding/packages/pdf";
   return (
     <section
@@ -56,19 +67,23 @@ export default function PackageShowcase({
         <h2 id="packages-title">{t("title")}</h2>
         <p>{t("intro")}</p>
       </header>
-      <div className={styles.filterBar}>
-        <div role="group" aria-label={t("categories")} className={styles.tabs}>
+      <div className={styles.browseControls}>
+        <div
+          role="group"
+          aria-label={t("categories")}
+          className={styles.categoryTabs}
+        >
           {selected.categories.map((category) => (
             <button
               type="button"
               key={category.id}
               aria-pressed={category.id === selected.category?.id}
-              aria-controls="package-results package-gallery"
+              aria-controls="package-results"
               onClick={() =>
                 setState({
                   category: category.id,
                   subcategory: null,
-                  kind: "all_in",
+                  kind: "all",
                   limit: 4,
                 })
               }
@@ -77,60 +92,71 @@ export default function PackageShowcase({
             </button>
           ))}
         </div>
-        {catalog.packages.length > 0 && (
-          <a className={styles.download} href={pdfUrl} download>
-            {t("generatePdf")}
-          </a>
+        {(selected.subcategories.length > 1 || selected.kinds.length > 1) && (
+          <div className={styles.filterPanel}>
+            {selected.subcategories.length > 1 && (
+              <label>
+                <span>{t("subcultureLabel")}</span>
+                <select
+                  value={selected.subcategory?.id ?? ""}
+                  onChange={(event) =>
+                    setState({
+                      category: selected.category!.id,
+                      subcategory: event.target.value,
+                      kind: "all",
+                      limit: 4,
+                    })
+                  }
+                >
+                  {selected.subcategories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {selected.kinds.length > 1 && (
+              <label>
+                <span>{t("coverageLabel")}</span>
+                <select
+                  value={selected.kind}
+                  onChange={(event) =>
+                    setState({
+                      category: selected.category!.id,
+                      subcategory: selected.subcategory?.id ?? null,
+                      kind: event.target.value,
+                      limit: 4,
+                    })
+                  }
+                >
+                  {["all", ...selected.kinds].map((k) => (
+                    <option key={k} value={k}>
+                      {kindLabel(k)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
         )}
+        <div className={styles.resultsToolbar}>
+          <p>
+            {t("browseSummary", {
+              category: label,
+              kind:
+                selected.kinds.length === 1
+                  ? kindLabel(selected.kinds[0])
+                  : kindLabel(selected.kind),
+            })}
+          </p>
+          {catalog.packages.length > 0 && (
+            <a className={styles.download} href={pdfUrl} download>
+              {t("generatePdf")}
+            </a>
+          )}
+        </div>
       </div>
-      {selected.subcategories.length > 0 && (
-        <div
-          role="group"
-          aria-label={t("subcategories")}
-          className={styles.subtabs}
-        >
-          {selected.subcategories.map((subcategory) => (
-            <button
-              type="button"
-              key={subcategory.id}
-              aria-pressed={subcategory.id === selected.subcategory?.id}
-              aria-controls="package-results package-gallery"
-              onClick={() =>
-                setState({
-                  category: selected.category!.id,
-                  subcategory: subcategory.id,
-                  kind: "all_in",
-                  limit: 4,
-                })
-              }
-            >
-              {subcategory.name}
-            </button>
-          ))}
-        </div>
-      )}
-      {selected.kinds.length > 0 && (
-        <div role="group" aria-label={t("kinds")} className={styles.kinds}>
-          {selected.kinds.map((kind) => (
-            <button
-              type="button"
-              key={kind}
-              aria-pressed={selected.kind === kind}
-              aria-controls="package-results"
-              onClick={() =>
-                setState({
-                  category: selected.category!.id,
-                  subcategory: selected.subcategory?.id ?? null,
-                  kind,
-                  limit: 4,
-                })
-              }
-            >
-              {kindLabel(kind)}
-            </button>
-          ))}
-        </div>
-      )}
       <p className="sr-only" role="status" aria-live="polite">
         {t("results", {
           category: label,

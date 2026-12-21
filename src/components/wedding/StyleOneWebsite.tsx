@@ -1,3 +1,5 @@
+import FilmSlider from "@/components/wedding/film/FilmSlider";
+import { filmSlides } from "@/lib/wedding/films";
 import VendorShowcase from "@/components/wedding/vendors/VendorShowcase";
 import PackageShowcase from "@/components/wedding/packages/PackageShowcase";
 import { splitCrew } from "@/lib/wedding/crew";
@@ -35,6 +37,7 @@ export default async function StyleOneWebsite({
 }) {
   const t = await getTranslations("wedding");
   const sections = publishedSections(content);
+  const slides = filmSlides(content);
   const { owner, crew } = splitCrew(content.team_members);
   const brand = content.hero.brand_name;
   return (
@@ -73,13 +76,21 @@ export default async function StyleOneWebsite({
         {sections.empty && <PublishedEmpty />}
         {sections.hero && (
           <WeddingHero
-            filmTitle={content.hero.film_title}
             title={content.hero.hero_title}
             subtitle={content.hero.hero_subtitle}
-            video={content.hero.hero_video_url}
-            poster={content.hero.hero_poster_url}
+            video={slides[0]?.video || ""}
+            poster={slides[0]?.poster || ""}
             nextSection={sections.ids[0]}
           />
+        )}
+        {!!slides.length && (
+          <div id="films">
+            <FilmSlider
+              slides={slides}
+              title={content.hero.film_title}
+              tone="dark"
+            />
+          </div>
         )}
         {content.services.length > 0 && (
           <WeddingServices
@@ -100,9 +111,10 @@ export default async function StyleOneWebsite({
         {content.testimonials.length > 0 && (
           <WeddingGallery testimonials={content.testimonials} />
         )}
-        {!!content.vendors?.length && (
-          <VendorShowcase vendors={content.vendors} tone="dark" />
-        )}
+        {content.settings?.show_vendor_section === true &&
+          !!content.vendors?.length && (
+            <VendorShowcase vendors={content.vendors} tone="dark" />
+          )}
         {sections.footer && <WeddingContact content={content} />}
       </main>
       <WeddingMotion />

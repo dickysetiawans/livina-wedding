@@ -1,3 +1,5 @@
+import FilmSlider from "@/components/wedding/film/FilmSlider";
+import { filmSlides } from "@/lib/wedding/films";
 import VendorShowcase from "@/components/wedding/vendors/VendorShowcase";
 import PackageShowcase from "@/components/wedding/packages/PackageShowcase";
 import { splitCrew } from "@/lib/wedding/crew";
@@ -10,7 +12,6 @@ import PublishedEmpty from "@/components/wedding/PublishedEmpty";
 import LuxeHeader from "./LuxeHeader";
 import LuxeHero from "./LuxeHero";
 import LuxeServices from "./LuxeServices";
-import LuxeFilm from "./LuxeFilm";
 import LuxeCrew from "./LuxeCrew";
 import LuxeGallery from "./LuxeGallery";
 import LuxeContact from "./LuxeContact";
@@ -46,6 +47,7 @@ export default async function StyleTwoWebsite({
 }) {
   const t = await getTranslations("wedding");
   const sections = publishedSections(content);
+  const slides = filmSlides(content);
   const { owner, crew } = splitCrew(content.team_members);
   return (
     <div
@@ -71,9 +73,9 @@ export default async function StyleTwoWebsite({
           <LuxeHero
             title={content.hero.hero_title}
             subtitle={content.hero.hero_subtitle}
-            poster={content.hero.hero_poster_url}
+            poster={slides[0]?.poster || content.hero.hero_poster_url}
             nextSection={sections.ids[0]}
-            hasVideo={!!content.hero.hero_video_url}
+            hasVideo={!!slides.length}
             brand={content.hero.brand_name}
           />
         )}
@@ -84,12 +86,15 @@ export default async function StyleTwoWebsite({
             settings={content.settings}
           />
         )}
-        {content.hero.hero_video_url && (
-          <LuxeFilm
-            video={content.hero.hero_video_url}
-            poster={content.hero.hero_poster_url}
-            title={content.hero.film_title}
-          />
+        {!!slides.length && (
+          <div id="films">
+            <FilmSlider
+              slides={slides}
+              title={content.hero.film_title}
+              tone="light"
+              anchor="luxe-film"
+            />
+          </div>
         )}
         {content.package_catalog && (
           <PackageShowcase
@@ -103,9 +108,10 @@ export default async function StyleTwoWebsite({
         {content.testimonials.length > 0 && (
           <LuxeGallery testimonials={content.testimonials} />
         )}
-        {!!content.vendors?.length && (
-          <VendorShowcase vendors={content.vendors} tone="light" />
-        )}
+        {content.settings?.show_vendor_section === true &&
+          !!content.vendors?.length && (
+            <VendorShowcase vendors={content.vendors} tone="light" />
+          )}
         {sections.footer && <LuxeContact content={content} />}
       </main>
       <LuxeMotion />

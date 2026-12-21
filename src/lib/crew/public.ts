@@ -13,7 +13,8 @@ export async function publicRpc<T>(
     | "public_crew_photo"
     | "public_content"
     | "public_template"
-    | "public_vendors",
+    | "public_vendors"
+    | "public_films",
   body: object = {},
   timeoutMs = 15000,
 ): Promise<T> {

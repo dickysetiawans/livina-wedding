@@ -1,13 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 import { ChevronDownIcon } from "@/icons";
 import styles from "./Wedding.module.css";
 
 interface WeddingHeroProps {
-  filmTitle?: string;
   title: string;
   subtitle: string;
   video: string;
@@ -15,7 +12,6 @@ interface WeddingHeroProps {
   nextSection?: string;
 }
 export default function WeddingHero({
-  filmTitle,
   title,
   subtitle,
   video,
@@ -23,31 +19,6 @@ export default function WeddingHero({
   nextSection,
 }: WeddingHeroProps) {
   const t = useTranslations("wedding");
-  const [videoFailed, setVideoFailed] = useState(false);
-  const player = useRef<HTMLVideoElement>(null);
-  const [manualPlay, setManualPlay] = useState(false);
-  useEffect(() => {
-    const node = player.current;
-    if (!node || videoFailed) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      node.autoplay = false;
-      node.controls = true;
-      node.pause();
-      return;
-    }
-    node.loop = true;
-    node.muted = true;
-    // A browser autoplay restriction is not a broken media file. Keep the
-    // video mounted with controls so a user gesture can start the loop.
-    let active = true;
-    void node.play().catch(() => {
-      if (active) setManualPlay(true);
-    });
-    return () => {
-      active = false;
-      node.pause();
-    };
-  }, [videoFailed, video]);
   return (
     <>
       {(title || subtitle) && (
@@ -86,13 +57,7 @@ export default function WeddingHero({
           </div>
           {(video || poster || nextSection) && (
             <a
-              href={
-                video || poster
-                  ? filmTitle
-                    ? "#livina-film-title"
-                    : "#livina-film"
-                  : `#${nextSection}`
-              }
+              href={video || poster ? "#livina-film" : `#${nextSection}`}
               className={styles.scrollHint}
               aria-label={t("scroll")}
             >
@@ -100,51 +65,6 @@ export default function WeddingHero({
             </a>
           )}
         </section>
-      )}
-      {(video || poster) && (
-        <>
-          {filmTitle && (
-            <h2 id="livina-film-title" data-reveal className={styles.filmTitle}>
-              {filmTitle}
-            </h2>
-          )}
-          <section
-            id="livina-film"
-            className={styles.film}
-            aria-label={t("film")}
-          >
-            <div className={styles.filmSticky}>
-              <div className={styles.filmMask}>
-                {(!video || videoFailed) && poster ? (
-                  <Image
-                    src={poster}
-                    alt=""
-                    fill
-                    sizes="100vw"
-                    unoptimized
-                    className={styles.filmMedia}
-                  />
-                ) : video && !videoFailed ? (
-                  <video
-                    ref={player}
-                    className={styles.filmMedia}
-                    autoPlay
-                    controls={manualPlay}
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                    poster={poster || undefined}
-                    onError={() => setVideoFailed(true)}
-                    aria-label={t("film")}
-                  >
-                    <source src={video} type="video/mp4" />
-                  </video>
-                ) : null}
-              </div>
-            </div>
-          </section>
-        </>
       )}
     </>
   );

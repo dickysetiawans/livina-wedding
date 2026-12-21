@@ -168,3 +168,21 @@ test("catering confirmation is shown only for All In offers explicitly supplied 
   assert.equal(choice.price, 53850000);
   assert.equal(choice.catering_source, "venue");
 });
+
+
+test("summary benefits exclude repeated service lines without hiding different quantities", () => {
+ const item={benefits:["Cakupan WO", "6 professional crew", "Rundown & follow up vendor", "8 professional crew", "Layanan tambahan asli"],
+ sections:[{id:"s",name:"Cakupan WO",benefits:["6 Professional Crew", "Rundown & follow-up vendor"]}]};
+ assert.deepEqual(lib.additionalPackageBenefits(item),["8 professional crew","Layanan tambahan asli"]);
+});
+test("package browsing separates no-catering offers without changing their stored kind", async () => {
+ const {packageBrowseSelection}=await load("../src/lib/wedding/packages.ts");
+ const item={id:"a",name:"Hotel",category_id:"c",subcategory_id:null,sort_order:0,package_kind:"all_in",catering_source:"venue"};
+ const catalog={categories:[{id:"c",name:"Nasional",has_subcategories:false,sort_order:0}],subcategories:[],gallery:[],packages:[item,
+ {...item,id:"b",name:"Bronze",package_kind:"non_venue",catering_source:"package"},
+ {...item,id:"d",name:"Minimalis",package_kind:"non_venue",catering_source:"none"}]};
+ assert.equal(packageBrowseSelection(catalog,null,null,"all").packages.length,3);
+ assert.deepEqual(packageBrowseSelection(catalog,"c",null,"without_catering").packages.map(p=>p.id),["d"]);
+ assert.deepEqual(packageBrowseSelection(catalog,"c",null,"non_venue").packages.map(p=>p.id),["b"]);
+ assert.equal(catalog.packages[2].package_kind,"non_venue");
+});

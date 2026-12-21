@@ -134,3 +134,37 @@ export function packageSelection(
     gallery: ordered(catalog.gallery.filter(matches)),
   };
 }
+
+export function packageCoverage(item: WeddingPackage) {
+  return item.package_kind === "non_venue" && item.catering_source === "none"
+    ? "without_catering"
+    : item.package_kind;
+}
+export function packageBrowseSelection(
+  catalog: PackageCatalog,
+  categoryId: string | null,
+  subcategoryId: string | null,
+  coverage: string,
+) {
+  const base = packageSelection(catalog, categoryId, subcategoryId, "all_in");
+  const packages = catalog.packages
+    .filter(
+      (p) =>
+        p.category_id === base.category?.id &&
+        p.subcategory_id === (base.subcategory?.id ?? null),
+    )
+    .sort((a, b) => a.sort_order - b.sort_order || a.id.localeCompare(b.id));
+  const kinds = ["all_in", "non_venue", "without_catering"].filter((k) =>
+    packages.some((p) => packageCoverage(p) === k),
+  );
+  const kind = kinds.includes(coverage) ? coverage : "all";
+  return {
+    ...base,
+    kinds,
+    kind,
+    packages:
+      kind === "all"
+        ? packages
+        : packages.filter((p) => packageCoverage(p) === kind),
+  };
+}

@@ -46,6 +46,12 @@ export default function AppSidebar({ permissions, role }: AppSidebarProps) {
           Icon: ListIcon,
         },
         {
+          key: "films",
+          href: "/admin/films",
+          permission: "films.read",
+          Icon: ListIcon,
+        },
+        {
           key: "vendor_photos",
           href: "/admin/vendor_photos",
           permission: "vendor_photos.read",

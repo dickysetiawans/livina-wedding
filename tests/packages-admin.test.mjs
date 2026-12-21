@@ -323,3 +323,23 @@ test("vendor Instagram accepts handles and rejects arbitrary external schemes", 
   for (const value of [null,"javascript:alert(1)","https://example.com","../bad", "@a b"])
     assert.equal(vendorInstagram(value),null);
 });
+
+
+test("vendor section is opt-in for new website settings", () => {
+ assert.equal(config.emptyValues("website").show_vendor_section,false);
+});
+
+
+test("film editor requires a video ID and keeps names internal to admin", () => {
+ const row={...config.emptyValues("films"),name:"Akad untuk admin",video_media_id:id,status:"published"};
+ assert.deepEqual(config.validateAdminValues("films",row),{});
+ assert.ok(config.validateAdminValues("films",{...row,video_media_id:null}).video_media_id);
+ assert.ok(config.validateAdminValues("films",{...row,poster_media_id:"invalid"}).poster_media_id);
+});
+
+
+test("website Instagram rejects URLs and accepts configurable handles", () => {
+ const row={...config.emptyValues("website"),brand_name:"Livina",hero_title:"Title",hero_subtitle:"Sub",contact_email:"a@example.com",instagram_username:"@Livina_Wedding"};
+ assert.deepEqual(config.validateAdminValues("website",row),{});
+ assert.ok(config.validateAdminValues("website",{...row,instagram_username:"https://evil.example"}).instagram_username);
+});

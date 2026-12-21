@@ -71,7 +71,9 @@
       "stories": "Cerita",
       "contact": "Hubungi kami",
       "owner": "Pendiri",
-      "packages": "Paket"
+      "packages": "Paket",
+      "vendors": "Vendor",
+      "films": "Video"
     },
     "eyebrow": "Wedding planner & organizer",
     "explore": "Jelajahi layanan",
@@ -1224,7 +1226,8 @@
       "vendors": "Vendor",
       "package_sections": "Rincian & Ketentuan Paket",
       "package_variants": "Harga & Venue Paket",
-      "package_vendors": "Vendor Paket"
+      "package_vendors": "Vendor Paket",
+      "films": "Video Cerita"
     },
     "descriptions": {
       "users": "Kelola akun pengelola. Setiap pengguna mempunyai tepat satu role. Akun baru menerima undangan untuk membuat kata sandi.",
@@ -1245,7 +1248,8 @@
       "vendors": "Kelola vendor makeup, busana, dan dokumentasi beserta foto dan informasi kontak.",
       "package_sections": "Kelola seluruh kelompok benefit, menu, bonus, catatan paket, dan mekanisme booking. Catatan pemeriksaan hanya terlihat oleh admin.",
       "package_variants": "Kelola harga setiap pilihan paket, jumlah tamu, dan venue. Jumlah tamu 0 menandakan belum dicantumkan dalam sumber.",
-      "package_vendors": "Atur vendor bawaan dan pilihan upgrade beserta biaya dan keterangannya untuk setiap paket."
+      "package_vendors": "Atur vendor bawaan dan pilihan upgrade beserta biaya dan keterangannya untuk setiap paket.",
+      "films": "Kelola beberapa video dan thumbnail. Nama hanya untuk admin; tidak ditampilkan di website."
     },
     "fields": {
       "name": "Nama",
@@ -1311,9 +1315,16 @@
       "notes": "Keterangan",
       "vendor_id": "Vendor",
       "is_included": "Vendor bawaan paket",
+      "show_vendor_section": "Tampilkan Vendor & Hasil Karya",
       "upgrade_price": "Acuan biaya upgrade",
       "is_default": "Vendor utama / Tim Livina",
-      "catering_source": "Penyedia catering"
+      "catering_source": "Penyedia catering",
+      "poster_media_id": "Thumbnail video (opsional)",
+      "instagram_username": "Instagram Livina",
+      "seo_site_name": "Nama situs di Google",
+      "seo_title": "Judul hasil pencarian Google",
+      "seo_description": "Deskripsi hasil pencarian Google",
+      "favicon_media_id": "Ikon website / favicon"
     },
     "hints": {
       "email": "Saat edit, email mengikuti akun Supabase Auth dan tidak diubah melalui profil.",
@@ -1332,7 +1343,13 @@
       "category_id": "Kelola pilihan melalui Kategori Paket dan Subkategori Paket.",
       "package_kind": "Pilih All In atau Non Venue. Galeri dikelompokkan berdasarkan kategori/subkategori saja.",
       "package_inquiry_template": "Kosongkan untuk pesan bawaan. Penanda: '{sapaan}', '{nama_kontak}', '{kategori}', '{subkategori}', '{jenis_paket}', '{nama_paket}', '{harga}', '{benefit}'.",
-      "catering_source": "Pilih sesuai penawaran yang sudah dikonfirmasi. Pilihan ini ditampilkan pada detail paket."
+      "catering_source": "Pilih sesuai penawaran yang sudah dikonfirmasi. Pilihan ini ditampilkan pada detail paket.",
+      "instagram_username": "Isi username, misalnya @Livina_Wedding. Kosongkan untuk menyembunyikan Instagram.",
+      "seo_site_name": "Contoh: Livina Wedding. Jika kosong, mengikuti nama brand.",
+      "seo_title": "Contoh: LIVINA WEDDING | Wedding Organizer & Wedding Planner.",
+      "seo_description": "Ringkasan website untuk hasil pencarian. Berbeda dengan subtitle pada halaman utama.",
+      "favicon_media_id": "Unggah logo persegi yang jelas. Ikon pencarian dibuat 96 × 96 piksel.",
+      "poster_media_id": "Opsional. Jika kosong, memakai thumbnail otomatis dari video."
     },
     "add": "Tambah data",
     "edit": "Edit",
@@ -1560,7 +1577,18 @@
     "venueIncluded": "Venue termasuk dalam paket",
     "venueCatering": "Catering disediakan oleh venue",
     "totalPackagePrice": "Harga total paket",
-    "withoutVenueCatering": "Venue dan catering tidak termasuk"
+    "withoutVenueCatering": "Venue dan catering tidak termasuk",
+    "allCoverage": "Semua Jenis",
+    "coverageAllIn": "Venue & Catering Termasuk",
+    "coverageNonVenue": "Tanpa Venue",
+    "coverageWithoutCatering": "Tanpa Venue & Catering",
+    "coverageLabel": "Jenis layanan",
+    "subcultureLabel": "Pilihan adat",
+    "browseSummary": "{category} · {kind}",
+    "fixedPrice": "Harga paket tetap",
+    "benefitIntro": "Rincian layanan untuk membantu persiapan dan pelaksanaan acara Anda.",
+    "askShort": "Tanyakan Paket & Tanggal",
+    "heroOffer": "Paket pilihan Anda"
   },
   "weddingVendors": {
     "title": "Vendor & Hasil Karya",
@@ -1576,5 +1604,15 @@
     "offers": "Pilihan pada paket",
     "included": "Sudah termasuk",
     "portfolio": "Hasil karya"
+  },
+  "weddingFilm": {
+    "title": "Cinta dalam setiap detail",
+    "play": "Putar video {current} dari {total}",
+    "previous": "Video sebelumnya",
+    "next": "Video berikutnya",
+    "choose": "Tampilkan video {number}",
+    "position": "Video {current} dari {total}",
+    "unavailable": "Video belum dapat diputar. Silakan coba lagi.",
+    "navigation": "Pilihan video"
   }
 }

@@ -21,8 +21,8 @@ const outfit = localFont({
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
   icons: {
-    icon: [{ url: "/images/logo-livina.png", type: "image/png" }],
-    shortcut: "/images/logo-livina.png",
+    icon: [{ url: "/api/wedding/favicon", type: "image/png", sizes: "96x96" }],
+    shortcut: "/api/wedding/favicon",
   },
 };
 

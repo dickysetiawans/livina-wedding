@@ -24,15 +24,6 @@ export default function WeddingMotion() {
     });
     let frame = 0;
     const update = () => {
-      const film = document.getElementById("livina-film");
-      if (film) {
-        const bounds = film.getBoundingClientRect();
-        const progress = Math.min(
-          1,
-          Math.max(0, -bounds.top / (window.innerHeight * 0.8)),
-        );
-        film.style.setProperty("--film-progress", String(progress));
-      }
       const galleryBounds = document
         .getElementById("stories")
         ?.getBoundingClientRect();

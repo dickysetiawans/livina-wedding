@@ -59,3 +59,17 @@ export function packageMoney(price: number) {
     maximumFractionDigits: 0,
   }).format(price);
 }
+
+// Hide repeated summary lines while retaining distinct services and quantities.
+export function additionalPackageBenefits(item: WeddingPackage) {
+  const key = (line: string) =>
+    line
+      .normalize("NFKC")
+      .toLocaleLowerCase("id-ID")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  const covered = new Set(
+    (item.sections ?? []).flatMap((s) => [s.name, ...s.benefits]).map(key),
+  );
+  return item.benefits.filter((line) => !covered.has(key(line)));
+}

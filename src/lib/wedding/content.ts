@@ -1,4 +1,5 @@
 import "server-only";
+import { configuredSocialLinks } from "./social-links";
 import { emptyCatalog, type PackageCatalog } from "./packages";
 import type { WhatsAppContact } from "./whatsapp";
 import { publicConfigured, publicRpc } from "@/lib/crew/public";
@@ -32,11 +33,19 @@ export interface WeddingTestimonial {
   full_review?: string;
   video_media_id?: string | null;
 }
+import type { WeddingFilm } from "./films";
 import type { PublicVendor } from "./vendors";
 export interface WeddingContent {
+  films?: WeddingFilm[];
   vendors?: PublicVendor[];
   package_catalog?: PackageCatalog;
   settings: {
+    instagram_username?: string | null;
+    seo_site_name?: string | null;
+    seo_title?: string | null;
+    seo_description?: string | null;
+    favicon_media_id?: string | null;
+    show_vendor_section?: boolean;
     package_inquiry_template?: string | null;
     brand_name: string;
     hero_title: string;
@@ -66,18 +75,25 @@ export async function weddingContent(): Promise<WeddingContent> {
   };
   if (!publicConfigured) return empty;
   try {
-    const [content, vendors] = await Promise.all([
-      publicRpc<WeddingContent>("public_content"),
-      publicRpc<PublicVendor[]>("public_vendors").catch(() => []),
+    const content = await publicRpc<WeddingContent>("public_content");
+    const [vendors, films] = await Promise.all([
+      content.settings?.show_vendor_section === true
+        ? publicRpc<PublicVendor[]>("public_vendors").catch(() => [])
+        : Promise.resolve([]),
+      publicRpc<WeddingFilm[]>("public_films").catch(() => []),
     ]);
     return {
       vendors,
+      films,
       package_catalog: content.package_catalog || emptyCatalog,
       settings: content.settings || null,
       services: content.services || [],
       team_members: content.team_members || [],
       testimonials: content.testimonials || [],
-      social_links: content.social_links || [],
+      social_links: configuredSocialLinks(
+        content.settings,
+        content.social_links || [],
+      ),
     };
   } catch {
     return empty;

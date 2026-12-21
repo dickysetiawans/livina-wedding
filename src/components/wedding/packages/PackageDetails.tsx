@@ -11,6 +11,7 @@ import type {
 } from "@/lib/wedding/packages";
 import {
   isPackageTerm,
+  additionalPackageBenefits,
   packageMoney,
   selectedPackageOffer,
 } from "@/lib/wedding/package-detail";
@@ -39,9 +40,9 @@ export default function PackageDetails({
   const variants = item.variants ?? [];
   const sections = item.sections ?? [];
   const terms = sections.filter(isPackageTerm);
-  const additionalBenefits = item.benefits.filter(
-    (benefit) => !sections.some((section) => section.name === benefit),
-  );
+  const additionalBenefits = additionalPackageBenefits(item);
+  const simple = !variants.length;
+  const showNav = !!(variants.length || item.vendors?.length || terms.length);
   const choice = selectedPackageOffer(item, selected);
   const group = catalog.categories.find((c) => c.id === item.category_id)?.name;
   const photos = item.photos ?? [];
@@ -57,7 +58,7 @@ export default function PackageDetails({
     setMobileExpanded(true);
   }
   return (
-    <main className={styles.page} data-tone={tone}>
+    <main className={styles.page} data-tone={tone} data-simple={simple}>
       <header className={styles.topbar}>
         <Link href={backHref} className={styles.back}>
           {t("backToPackages")}
@@ -65,7 +66,10 @@ export default function PackageDetails({
         <span>{settings?.brand_name || "Livina Wedding"}</span>
       </header>
       <div className={styles.container}>
-        <section className={styles.hero}>
+        <section
+          className={styles.hero}
+          data-summary={simple && !item.background_media_id}
+        >
           <div>
             <p className={styles.eyebrow}>{t("detailEyebrow")}</p>
             <p className={styles.tags}>
@@ -78,11 +82,38 @@ export default function PackageDetails({
               className={styles.cateringNotice}
             />
             <p className={styles.heroIntro}>{t("detailIntro")}</p>
-            <p className={styles.startPrice}>
-              {item.price_from && <span>{t("startingPrice")}</span>}
-              <strong>{packageMoney(item.price)}</strong>
-            </p>
+            {(!simple || item.background_media_id) && (
+              <p className={styles.startPrice}>
+                {item.price_from && <span>{t("startingPrice")}</span>}
+                <strong>{packageMoney(item.price)}</strong>
+              </p>
+            )}
+            {simple && item.background_media_id && (
+              <PackageInquiry
+                item={choice}
+                catalog={catalog}
+                settings={settings}
+                className={styles.primaryButton}
+                label={t("askShort")}
+              />
+            )}
           </div>
+          {simple && !item.background_media_id && (
+            <div className={styles.heroSummary}>
+              <p className={styles.eyebrow}>{t("heroOffer")}</p>
+              <h2>{item.name}</h2>
+              <strong>{packageMoney(item.price)}</strong>
+              <p className={styles.muted}>{t("fixedPrice")}</p>
+              <PackageInquiry
+                item={choice}
+                catalog={catalog}
+                settings={settings}
+                className={styles.primaryButton}
+                label={t("askShort")}
+              />
+              <p className={styles.selectionHint}>{t("selectionNotice")}</p>
+            </div>
+          )}
           {item.background_media_id && (
             <div className={styles.heroPhoto}>
               <Image
@@ -95,22 +126,23 @@ export default function PackageDetails({
             </div>
           )}
         </section>
-        <nav className={styles.sectionNav} aria-label={t("details")}>
-          {!!variants.length && (
-            <a href="#package-prices">{t("priceOptions")}</a>
-          )}
-          <a href="#package-benefits">{t("benefitGroups")}</a>
-          {!!item.vendors?.length && (
-            <a href="#package-vendors">{t("vendors")}</a>
-          )}
-          {!!terms.length && <a href="#package-terms">{t("terms")}</a>}
-        </nav>
+        {showNav && (
+          <nav className={styles.sectionNav} aria-label={t("details")}>
+            {!!variants.length && (
+              <a href="#package-prices">{t("priceOptions")}</a>
+            )}
+            <a href="#package-benefits">{t("benefitGroups")}</a>
+            {!!item.vendors?.length && (
+              <a href="#package-vendors">{t("vendors")}</a>
+            )}
+            {!!terms.length && <a href="#package-terms">{t("terms")}</a>}
+          </nav>
+        )}
         <div className={styles.layout}>
           <div className={styles.content}>
             {!!variants.length && (
               <section id="package-prices" className={styles.section}>
                 <div className={styles.sectionHeading}>
-                  <span>01</span>
                   <h2>{t("priceOptions")}</h2>
                 </div>
                 <PackageVenueOptions
@@ -122,9 +154,9 @@ export default function PackageDetails({
             )}
             <section id="package-benefits" className={styles.section}>
               <div className={styles.sectionHeading}>
-                <span>02</span>
                 <h2>{t("benefitGroups")}</h2>
               </div>
+              <p className={styles.sectionIntro}>{t("benefitIntro")}</p>
               {sections.some((s) => !isPackageTerm(s)) ? (
                 <>
                   <PackageBenefitGroups sections={sections} />
@@ -176,7 +208,6 @@ export default function PackageDetails({
             {!!item.vendors?.length && (
               <section id="package-vendors" className={styles.section}>
                 <div className={styles.sectionHeading}>
-                  <span>03</span>
                   <h2>{t("vendors")}</h2>
                 </div>
                 {[...new Set(item.vendors.map((v) => v.category))].map(
@@ -222,7 +253,6 @@ export default function PackageDetails({
             {!!terms.length && (
               <section id="package-terms" className={styles.section}>
                 <div className={styles.sectionHeading}>
-                  <span>04</span>
                   <h2>{t("terms")}</h2>
                 </div>
                 <div className={styles.terms}>

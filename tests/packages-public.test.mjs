@@ -30,16 +30,17 @@ test('kedua tema menampilkan 4/8/sisa dan mereset pagination saat kategori/jenis
  for(const tone of ['dark','light']){
  let state;const component=await load('../src/components/wedding/packages/PackageShowcase.tsx',{'./PackageOffer':{default:stub},'react':{useState:initial=>[state??=initial,value=>state=value]},'next/image':{default:stub},'next-intl':{useTranslations:()=>key=>key},'@/lib/wedding/packages':catalogLib,'./PackageShowcase.module.css':{default:{}}});
  const render=()=>component.default({catalog,tone});let tree=render();assert.equal(tree.props['data-tone'],tone);
- for(const count of [4,8,9]){assert.equal(nodes(tree).filter(node=>node.type===stub && node.props.item).length,count);const more=nodes(tree).find(node=>node.type==='button'&&node.props.children==='showMore');if(count===9)assert.equal(more,undefined);else{more.props.onClick();tree=render();}}
- nodes(tree).find(node=>node.type==='button'&&node.props.children==='nonVenue').props.onClick();tree=render();assert.equal(nodes(tree).filter(node=>node.type===stub && node.props.item).length,1);assert.equal(nodes(tree).filter(node=>node.type==='figure').length,1);
- nodes(tree).find(node=>node.type==='button'&&node.props.children==='allIn').props.onClick();tree=render();assert.equal(nodes(tree).filter(node=>node.type===stub && node.props.item).length,4);
+ for(const count of [4,8,10]){assert.equal(nodes(tree).filter(node=>node.type===stub && node.props.item).length,count);const more=nodes(tree).find(node=>node.type==='button'&&node.props.children==='showMore');if(count===10)assert.equal(more,undefined);else{more.props.onClick();tree=render();}}
+ nodes(tree).find(node=>node.type==='select'&&node.props.value==='all').props.onChange({target:{value:'non_venue'}});tree=render();assert.equal(nodes(tree).filter(node=>node.type===stub && node.props.item).length,1);assert.equal(nodes(tree).filter(node=>node.type==='figure').length,1);
+ nodes(tree).find(node=>node.type==='select'&&node.props.value==='non_venue').props.onChange({target:{value:'all_in'}});tree=render();assert.equal(nodes(tree).filter(node=>node.type===stub && node.props.item).length,4);
  nodes(tree).find(node=>node.type==='button'&&node.props.children==='Adat').props.onClick();tree=render();assert.equal(nodes(tree).find(node=>node.type===stub && node.props.item).props.item.name,'b');assert.equal(nodes(tree).filter(node=>node.type==='figure').length,0);
- nodes(tree).find(node=>node.type==='button'&&node.props.children==='Bugis').props.onClick();tree=render();assert.equal(nodes(tree).find(node=>node.type===stub && node.props.item).props.item.name,'g');
+ nodes(tree).find(node=>node.type==='select'&&node.props.value==='batak').props.onChange({target:{value:'bugis'}});tree=render();assert.equal(nodes(tree).find(node=>node.type===stub && node.props.item).props.item.name,'g');
  assert.equal(component.default({catalog:catalogLib.emptyCatalog,tone}),null);
  }
 });
 test('provider mempertahankan katalog dari Supabase dan kompatibel dengan migration lama tanpa katalog',async()=>{
  let content={settings:null,services:[],team_members:[],testimonials:[],social_links:[],package_catalog:catalog};
- const provider=await load('../src/lib/wedding/content.ts',{'server-only':{},'./packages':catalogLib,'@/lib/crew/public':{publicConfigured:true,publicRpc:async()=>content}});
+ const social=await load('../src/lib/wedding/social-links.ts');
+ const provider=await load('../src/lib/wedding/content.ts',{'./social-links':social,'server-only':{},'./packages':catalogLib,'@/lib/crew/public':{publicConfigured:true,publicRpc:async()=>content}});
  assert.deepEqual((await provider.weddingContent()).package_catalog,catalog);delete content.package_catalog;assert.deepEqual((await provider.weddingContent()).package_catalog,catalogLib.emptyCatalog);
 });

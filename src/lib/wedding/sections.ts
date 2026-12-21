@@ -15,6 +15,7 @@ export function publishedSections(content: WeddingPageContent) {
     ),
   );
   const ids = [
+    ...(content.films?.length || content.hero.hero_video_url ? ["films"] : []),
     ...(content.services.length ? ["services"] : []),
     ...(content.package_catalog?.packages.length ||
     content.package_catalog?.gallery.length
@@ -27,6 +28,10 @@ export function publishedSections(content: WeddingPageContent) {
       ? ["crew"]
       : []),
     ...(content.testimonials.length ? ["stories"] : []),
+    ...(content.settings?.show_vendor_section === true &&
+    content.vendors?.length
+      ? ["vendors"]
+      : []),
     ...(contact ? ["contact"] : []),
   ];
   return {

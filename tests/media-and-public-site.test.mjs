@@ -53,12 +53,12 @@ test('data kosong tetap kosong walau environment lama meminta JSON preview',asyn
 test('hero dan media hanya berasal dari setting admin, tanpa URL foto/video contoh',async()=>{
  published={...published,settings:{brand_name:'Brand asli',hero_title:'Judul admin',hero_subtitle:'Kalimat admin',film_title:'Film admin',hero_poster_id:'poster-id',hero_video_id:'video-id'}};
  const {data}=await provider.weddingPageContent();assert.equal(data.hero.brand_name,'Brand asli');assert.equal(data.hero.hero_title,'Judul admin');assert.equal(data.hero.hero_poster_url,'/api/wedding/media/poster-id');assert.equal(data.hero.hero_video_url,'/api/wedding/media/video-id');
- assert.deepEqual(sections.publishedSections(data).ids,[]);assert.equal(sections.publishedSections(data).hero,true);
+ assert.deepEqual(sections.publishedSections(data).ids,['films']);assert.equal(sections.publishedSections(data).hero,true);
 });
 test('navigasi hanya berisi bagian yang mempunyai konten atau kontak',async()=>{
  published={...published,services:[{id:'service'}],team_members:[],testimonials:[{id:'client'}]};
- const {data}=await provider.weddingPageContent();assert.deepEqual(sections.publishedSections(data).ids,['services','stories']);
- data.settings.contact_email='hello@example.test';assert.deepEqual(sections.publishedSections(data).ids,['services','stories','contact']);
+ const {data}=await provider.weddingPageContent();assert.deepEqual(sections.publishedSections(data).ids,['films','services','stories']);
+ data.settings.contact_email='hello@example.test';assert.deepEqual(sections.publishedSections(data).ids,['films','services','stories','contact']);
 });
 let template='style-1';let requestedLocale='';const one=()=>null,two=()=>null;
 const seo=await load('../src/lib/wedding/seo.ts');
@@ -75,8 +75,10 @@ test('akar / merender template terpilih secara langsung tanpa membutuhkan redire
 
 const stub=()=>null;const translate=async()=>key=>key;
 const grouping=await load('../src/lib/wedding/crew.ts');
+const films=await load('../src/lib/wedding/films.ts');
 const styleOne=await load('../src/components/wedding/StyleOneWebsite.tsx',{
  'next-intl/server':{getTranslations:translate},'next/font/local':{default:()=>({variable:'local-font'})},'next/image':{default:stub},
+ '@/components/wedding/film/FilmSlider':{default:stub},'@/lib/wedding/films':films,'@/components/wedding/vendors/VendorShowcase':{default:stub},
  '@/components/wedding/packages/PackageShowcase':{default:stub},'@/lib/wedding/crew':grouping,'./WeddingOwner':{default:stub},'@/lib/wedding/sections':sections,'./WeddingHero':{default:stub},'./WeddingServices':{default:stub},'./WeddingCrew':{default:stub},'./WeddingGallery':{default:stub},'./WeddingContact':{default:stub},'./WeddingMotion':{default:stub},'./PublishedEmpty':{default:stub},'./Wedding.module.css':{default:{}}
 });
 test('render tanpa data tidak menyertakan heading, section atau link ke crew kosong',async()=>{

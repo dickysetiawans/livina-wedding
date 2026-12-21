@@ -20,6 +20,7 @@ export type ModuleCode =
   | "venues"
   | "vendors"
   | "vendor_photos"
+  | "films"
   | "package_sections"
   | "package_variants"
   | "package_vendors";
@@ -90,6 +91,19 @@ export const modules: Record<ModuleCode, ModuleDefinition> = {
       { key: "region", type: "text", required: true, max: 150 },
       { key: "address", type: "textarea", max: 1000 },
       { key: "sort_order", type: "number", required: true },
+    ],
+  },
+  films: {
+    table: "films",
+    permission: "films",
+    sort: "sort_order",
+    columns: ["name", "sort_order", "status"],
+    fields: [
+      { key: "name", type: "text", required: true, max: 150 },
+      { key: "video_media_id", type: "video", required: true },
+      { key: "poster_media_id", type: "image" },
+      { key: "sort_order", type: "number", required: true },
+      { key: "status", type: "status" },
     ],
   },
   vendor_photos: {
@@ -368,8 +382,14 @@ export const modules: Record<ModuleCode, ModuleDefinition> = {
     fields: [
       { key: "brand_name", type: "text", required: true, max: 150 },
       { key: "logo_media_id", type: "image" },
+      { key: "instagram_username", type: "text", max: 31 },
+      { key: "seo_site_name", type: "text", max: 100 },
+      { key: "seo_title", type: "text", max: 200 },
+      { key: "seo_description", type: "textarea", max: 500 },
+      { key: "favicon_media_id", type: "image" },
       { key: "hero_title", type: "text", required: true, max: 200 },
       { key: "hero_subtitle", type: "textarea", required: true, max: 300 },
+      { key: "show_vendor_section", type: "checkbox" },
       { key: "film_title", type: "textarea", max: 300 },
       { key: "hero_poster_id", type: "image" },
       { key: "hero_video_id", type: "video" },
@@ -435,6 +455,13 @@ export function validateAdminValues(
   if (module === "services")
     value = { ...value, slug: automaticSlug(value, editing) };
   const errors: Record<string, string> = {};
+  if (
+    module === "website" &&
+    typeof value.instagram_username === "string" &&
+    value.instagram_username.trim() &&
+    !/^@?[a-zA-Z0-9._]{1,30}$/.test(value.instagram_username.trim())
+  )
+    errors.instagram_username = "invalid";
   if (
     module === "website" &&
     !validInquiryTemplate(value.package_inquiry_template)

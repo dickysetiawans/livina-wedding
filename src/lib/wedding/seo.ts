@@ -5,14 +5,31 @@ export function publicMetadata(
   content: WeddingPageContent,
   copy: { brand: string; title: string; description: string },
 ): Metadata {
-  const brand = content.hero.brand_name || copy.brand,
-    title = copy.title.replace("{brand}", brand),
-    description = content.hero.hero_subtitle
+  const brand =
+    content.settings?.seo_site_name?.trim() ||
+    content.hero.brand_name ||
+    copy.brand;
+  const title =
+    content.settings?.seo_title?.trim() || copy.title.replace("{brand}", brand);
+  const description =
+    content.settings?.seo_description?.trim() ||
+    (content.hero.hero_subtitle
       ? `${content.hero.hero_subtitle}. ${copy.description}`
-      : copy.description;
+      : copy.description);
   const image = siteUrl + "/images/logo-livina.png";
   return {
     metadataBase: new URL(siteUrl),
+    applicationName: brand,
+    icons: {
+      icon: [
+        {
+          url: siteUrl + "/api/wedding/favicon",
+          type: "image/png",
+          sizes: "96x96",
+        },
+      ],
+      shortcut: siteUrl + "/api/wedding/favicon",
+    },
     title,
     description,
     alternates: { canonical: siteUrl + "/" },
@@ -37,7 +54,7 @@ export function siteIdentity(content: WeddingPageContent) {
       {
         "@type": "Organization",
         "@id": siteUrl + "/#organization",
-        name: content.hero.brand_name,
+        name: content.settings.seo_site_name?.trim() || content.hero.brand_name,
         url: siteUrl + "/",
         logo: siteUrl + "/images/logo-livina.png",
         ...(content.settings.contact_email
@@ -51,7 +68,8 @@ export function siteIdentity(content: WeddingPageContent) {
         "@type": "WebSite",
         "@id": siteUrl + "/#website",
         url: siteUrl + "/",
-        name: content.hero.brand_name,
+        name: content.settings.seo_site_name?.trim() || content.hero.brand_name,
+        alternateName: content.hero.brand_name,
         inLanguage: "id-ID",
         publisher: { "@id": siteUrl + "/#organization" },
       },

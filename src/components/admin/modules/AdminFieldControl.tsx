@@ -159,9 +159,13 @@ export default function AdminFieldControl({
           onChange={onChange}
           onBusyChange={onBusyChange}
           cropAspect={
-            field.key === "logo_media_id"
+            ["logo_media_id", "favicon_media_id"].includes(field.key)
               ? 1
-              : ["hero_poster_id", "background_media_id"].includes(field.key)
+              : [
+                    "hero_poster_id",
+                    "background_media_id",
+                    "poster_media_id",
+                  ].includes(field.key)
                 ? 16 / 9
                 : 4 / 3
           }

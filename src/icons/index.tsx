@@ -55,3 +55,5 @@ export { default as UploadIcon } from "./upload.svg";
 export { default as UserCircleIcon } from "./user-circle.svg";
 export { default as UserIcon } from "./user-line.svg";
 export { default as VideoIcon } from "./videos.svg";
+
+export { default as PlayFilmIcon } from "./play-film.svg";
