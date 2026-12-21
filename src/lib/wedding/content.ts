@@ -35,7 +35,9 @@ export interface WeddingTestimonial {
 }
 import type { WeddingFilm } from "./films";
 import type { PublicVendor } from "./vendors";
+import type { GalleryItem } from "./gallery";
 export interface WeddingContent {
+  gallery?: GalleryItem[];
   films?: WeddingFilm[];
   vendors?: PublicVendor[];
   package_catalog?: PackageCatalog;
@@ -76,13 +78,15 @@ export async function weddingContent(): Promise<WeddingContent> {
   if (!publicConfigured) return empty;
   try {
     const content = await publicRpc<WeddingContent>("public_content");
-    const [vendors, films] = await Promise.all([
+    const [vendors, films, gallery] = await Promise.all([
       content.settings?.show_vendor_section === true
         ? publicRpc<PublicVendor[]>("public_vendors").catch(() => [])
         : Promise.resolve([]),
       publicRpc<WeddingFilm[]>("public_films").catch(() => []),
+      publicRpc<GalleryItem[]>("public_gallery").catch(() => []),
     ]);
     return {
+      gallery,
       vendors,
       films,
       package_catalog: content.package_catalog || emptyCatalog,

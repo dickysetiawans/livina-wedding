@@ -1,3 +1,5 @@
+Pembaruan paket, video dan Galeri: ikuti [urutan SQL → Edge Function → GitHub/Vercel](UPDATE-GALLERY-PACKAGES.md). Batas aktif Supabase Free 50 MB/5 menit; panduan ini menggantikan batas video historis di bawah.
+
 # Supabase Livina Wedding — modul The Crew
 
 Crew event di Client: jalankan migration 202611060002_testimonial_crew.sql setelah 202611060001 lalu deploy frontend. Modal kini memakai portal body dan filter Paket sejajar tombol PDF. Lihat [panduan](ADMIN-SETUP.md). Tidak perlu deploy ulang Edge Function.

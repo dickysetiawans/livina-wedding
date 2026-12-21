@@ -42,6 +42,8 @@ export interface PackageImage {
   caption: string | null;
 }
 export interface WeddingPackage {
+  summary_benefits?: string[];
+  service_scope?: "full" | "wo_only";
   catering_source?: "unspecified" | "venue" | "package" | "none" | null;
   sections?: PackageSection[];
   variants?: PackageVariant[];
@@ -136,6 +138,7 @@ export function packageSelection(
 }
 
 export function packageCoverage(item: WeddingPackage) {
+  if (item.service_scope === "wo_only") return "wo_only";
   return item.package_kind === "non_venue" && item.catering_source === "none"
     ? "without_catering"
     : item.package_kind;
@@ -154,8 +157,8 @@ export function packageBrowseSelection(
         p.subcategory_id === (base.subcategory?.id ?? null),
     )
     .sort((a, b) => a.sort_order - b.sort_order || a.id.localeCompare(b.id));
-  const kinds = ["all_in", "non_venue", "without_catering"].filter((k) =>
-    packages.some((p) => packageCoverage(p) === k),
+  const kinds = ["all_in", "non_venue", "without_catering", "wo_only"].filter(
+    (k) => packages.some((p) => packageCoverage(p) === k),
   );
   const kind = kinds.includes(coverage) ? coverage : "all";
   return {
@@ -167,4 +170,33 @@ export function packageBrowseSelection(
         ? packages
         : packages.filter((p) => packageCoverage(p) === kind),
   };
+}
+
+export function packageCoverageKey(item: WeddingPackage) {
+  const coverage = packageCoverage(item);
+  return coverage === "all_in"
+    ? "coverageAllIn"
+    : coverage === "without_catering"
+      ? "coverageWithoutCatering"
+      : coverage === "wo_only"
+        ? "coverageWo"
+        : "coverageNonVenue";
+}
+export function packageCardBenefits(item: WeddingPackage) {
+  if (item.summary_benefits?.length) return item.summary_benefits;
+  const sections = (item.sections ?? []).filter(
+    (s) =>
+      !/booking|ketentuan|notes|syarat|pembayaran|pembatalan|tambahan opsional/i.test(
+        s.name,
+      ),
+  );
+  if (item.service_scope === "wo_only")
+    return (sections[0]?.benefits ?? item.benefits).slice(0, 8);
+  if (sections.length)
+    return sections
+      .slice(0, 6)
+      .map((s) =>
+        /dekorasi/i.test(s.name) ? s.benefits[0] || s.name : s.name,
+      );
+  return item.benefits.slice(0, 6);
 }

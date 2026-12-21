@@ -78,7 +78,7 @@ const grouping=await load('../src/lib/wedding/crew.ts');
 const films=await load('../src/lib/wedding/films.ts');
 const styleOne=await load('../src/components/wedding/StyleOneWebsite.tsx',{
  'next-intl/server':{getTranslations:translate},'next/font/local':{default:()=>({variable:'local-font'})},'next/image':{default:stub},
- '@/components/wedding/film/FilmSlider':{default:stub},'@/lib/wedding/films':films,'@/components/wedding/vendors/VendorShowcase':{default:stub},
+ '@/components/wedding/gallery/GalleryShowcase':{default:stub},'@/components/wedding/film/FilmSlider':{default:stub},'@/lib/wedding/films':films,'@/components/wedding/vendors/VendorShowcase':{default:stub},
  '@/components/wedding/packages/PackageShowcase':{default:stub},'@/lib/wedding/crew':grouping,'./WeddingOwner':{default:stub},'@/lib/wedding/sections':sections,'./WeddingHero':{default:stub},'./WeddingServices':{default:stub},'./WeddingCrew':{default:stub},'./WeddingGallery':{default:stub},'./WeddingContact':{default:stub},'./WeddingMotion':{default:stub},'./PublishedEmpty':{default:stub},'./Wedding.module.css':{default:{}}
 });
 test('render tanpa data tidak menyertakan heading, section atau link ke crew kosong',async()=>{

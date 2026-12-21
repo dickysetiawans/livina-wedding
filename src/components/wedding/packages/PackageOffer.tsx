@@ -1,4 +1,8 @@
 "use client";
+import {
+  packageCoverageKey,
+  packageCardBenefits,
+} from "@/lib/wedding/packages";
 
 import { Link, usePathname } from "@/i18n/navigation";
 import Image from "next/image";
@@ -55,7 +59,7 @@ export default function PackageOffer({
     pathname: `/paket/${item.id}`,
     query: { style: tone === "light" ? "style-2" : "style-1", from: source },
   };
-  const hasVariants = Boolean(item.variants?.length);
+  const highlights = packageCardBenefits(item);
   const price = shortPrice(item.price);
   return (
     <article
@@ -71,26 +75,18 @@ export default function PackageOffer({
           className={styles.offerBackground}
         />
       )}
-      <p className={styles.type}>
-        {t(item.package_kind === "all_in" ? "allIn" : "nonVenue")}
-      </p>
+      <p className={styles.type}>{t(packageCoverageKey(item))}</p>
       <h3>{item.name}</h3>
       <p className={styles.price}>
         {item.price_from ? t("fromPrice", { price }) : price}
       </p>
       <PackageCateringNotice item={item} className={styles.cateringNotice} />
-      {hasVariants ? (
-        <p className={styles.offerIntro}>{t("offerIntro")}</p>
-      ) : (
-        <>
-          <p className={styles.benefitTitle}>{t("benefits")}</p>
-          <ul>
-            {item.benefits.map((benefit, index) => (
-              <li key={index}>{benefit}</li>
-            ))}
-          </ul>
-        </>
-      )}
+      <p className={styles.benefitTitle}>{t("benefits")}</p>
+      <ul>
+        {highlights.map((benefit, index) => (
+          <li key={index}>{benefit}</li>
+        ))}
+      </ul>
       {photos.length > 0 && <PhotoGrid photos={photos.slice(0, 3)} />}
       {photos.length > 3 && (
         <details className={styles.extraPhotos}>

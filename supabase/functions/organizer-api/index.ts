@@ -162,9 +162,100 @@ function croppedWebp(bytes: Uint8Array) {
 
 // Direct upload accepts an already browser-compatible MP4, not arbitrary files
 // renamed to .mp4. Read the actual ISO BMFF boxes and media track declarations.
-function browserMp4(bytes: Uint8Array) {
+// Read only bounded MP4 metadata from an immutable private copy, not the video payload.
+async function copiedVideoMetadata(
+  url: string,
+  headers: Record<string, string>,
+  size: number,
+) {
+  if (!Number.isSafeInteger(size) || size < 32 || size > 52428800)
+    throw new Error("video_size");
+  async function read(start: number, end: number) {
+    const response = await fetch(url, {
+      headers: { ...headers, Range: `bytes=${start}-${end}` },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (
+      response.status !== 206 ||
+      response.headers.get("content-range") !==
+        `bytes ${start}-${end}/${size}` ||
+      !response.body
+    ) {
+      await response.body?.cancel();
+      throw new Error("invalid_video");
+    }
+    const expected = end - start + 1,
+      bytes = new Uint8Array(expected),
+      reader = response.body.getReader();
+    let offset = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (offset + value.length > expected) {
+        await reader.cancel();
+        throw new Error("invalid_video");
+      }
+      bytes.set(value, offset);
+      offset += value.length;
+    }
+    if (offset !== expected) throw new Error("invalid_video");
+    return bytes;
+  }
+  const metadata: Uint8Array[] = [],
+    ranges: { body: number; end: number }[] = [];
+  let at = 0,
+    count = 0,
+    ftyp = 0,
+    moov = 0,
+    metadataSize = 0;
+  while (at < size) {
+    if (++count > 128 || size - at < 8) throw new Error("invalid_video");
+    const header = await read(at, Math.min(at + 15, size - 1)),
+      view = new DataView(header.buffer);
+    let length = view.getUint32(0),
+      head = 8;
+    if (length === 1) {
+      if (header.length < 16) throw new Error("invalid_video");
+      length = view.getUint32(8) * 4294967296 + view.getUint32(12);
+      head = 16;
+    } else if (length === 0) length = size - at;
+    if (!Number.isSafeInteger(length) || length < head || at + length > size)
+      throw new Error("invalid_video");
+    const type = String.fromCharCode(...header.subarray(4, 8));
+    if (type === "moof") throw new Error("invalid_video");
+    if (type === "mdat") ranges.push({ body: at + head, end: at + length });
+    if (type === "ftyp" || type === "moov") {
+      if (type === "ftyp") ftyp++;
+      else moov++;
+      metadataSize += length;
+      if (ftyp > 1 || moov > 1 || metadataSize > 8388608)
+        throw new Error("invalid_video");
+      const box = await read(at, at + length - 1);
+      // A zero-size box originally extended to EOF. Give it an explicit size in the metadata snapshot.
+      if (view.getUint32(0) === 0)
+        new DataView(box.buffer).setUint32(0, length);
+      metadata.push(box);
+    }
+    at += length;
+  }
+  if (ftyp !== 1 || moov !== 1 || !ranges.length || ranges.length > 16)
+    throw new Error("invalid_video");
+  const bytes = new Uint8Array(metadataSize);
+  let offset = 0;
+  for (const box of metadata) {
+    bytes.set(box, offset);
+    offset += box.length;
+  }
+  return browserMp4(bytes, ranges, size);
+}
+
+function browserMp4(
+  bytes: Uint8Array,
+  ranges?: { body: number; end: number }[],
+  totalSize = bytes.length,
+) {
   if (bytes.length < 32) throw new Error("invalid_video");
-  if (bytes.length > 20971520) throw new Error("video_size");
+  if (totalSize > 52428800) throw new Error("video_size");
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const text = (at: number, count: number) =>
     String.fromCharCode(...bytes.subarray(at, at + count));
@@ -206,7 +297,7 @@ function browserMp4(bytes: Uint8Array) {
           view.getUint32(box.body + 28)
         : view.getUint32(box.body + 16);
     const seconds = ticks / scale;
-    if (!Number.isFinite(seconds) || seconds <= 0 || seconds > 60)
+    if (!Number.isFinite(seconds) || seconds <= 0 || seconds > 300)
       throw new Error("video_duration");
     return seconds;
   }
@@ -215,11 +306,11 @@ function browserMp4(bytes: Uint8Array) {
   if (
     types("ftyp").length !== 1 ||
     types("moov").length !== 1 ||
-    !types("mdat").some((box) => box.end > box.body) ||
+    !(ranges ?? types("mdat")).some((box) => box.end > box.body) ||
     types("moof").length
   )
     throw new Error("invalid_video");
-  const dataBoxes = types("mdat");
+  const dataBoxes = ranges ?? types("mdat");
   if (dataBoxes.length > 16) throw new Error("invalid_video");
   const ftyp = types("ftyp")[0];
   if (ftyp.end - ftyp.body < 8 || (ftyp.end - ftyp.body) % 4)
@@ -551,7 +642,7 @@ Deno.serve(async (req) => {
           method: "POST",
           headers: { apikey: publishable, "Content-Type": "application/json" },
           body: JSON.stringify({ email: actor.email, password: current }),
-          signal: AbortSignal.timeout(15000),
+          signal: AbortSignal.timeout(60000),
         },
       );
       const proof = await verified.json().catch(() => ({}));
@@ -599,7 +690,7 @@ Deno.serve(async (req) => {
             body: JSON.stringify(
               reset ? { password } : { password, current_password: current },
             ),
-            signal: AbortSignal.timeout(15000),
+            signal: AbortSignal.timeout(60000),
           },
         );
         if (!updated.ok) {
@@ -792,12 +883,12 @@ Deno.serve(async (req) => {
       const direct = input.action !== "upload";
       if (
         input.action === "upload-video" &&
-        (kind !== "video" || mime !== "video/mp4" || size > 20971520)
+        (kind !== "video" || mime !== "video/mp4" || size > 52428800)
       )
         return reply(
           {
-            code: size > 20971520 ? "VIDEO_LIMIT" : "VIDEO_FORMAT",
-            message: "Gunakan MP4 H.264 maksimal 20 MB, 60 detik dan Full HD",
+            code: size > 52428800 ? "VIDEO_LIMIT" : "VIDEO_FORMAT",
+            message: "Gunakan MP4 H.264 maksimal 50 MB, 5 menit dan Full HD",
           },
           422,
         );
@@ -811,7 +902,7 @@ Deno.serve(async (req) => {
         !name ||
         !Number.isSafeInteger(size) ||
         size < 1 ||
-        size > (kind === "image" ? 5242880 : 41943040) ||
+        size > (kind === "image" ? 5242880 : 52428800) ||
         !allowed.includes(mime) ||
         (input.action === "upload-photo" &&
           (kind !== "image" || mime !== "image/webp"))
@@ -895,9 +986,82 @@ Deno.serve(async (req) => {
         apikey: secret,
         Authorization: `Bearer ${secret}`,
       };
+      if (video && Number(media.source_size_bytes) > 20971520) {
+        const size = Number(media.source_size_bytes);
+        if (!Number.isSafeInteger(size) || size > 52428800)
+          return reply({ code: "VIDEO_LIMIT" }, 422);
+        const path = `${actor.id}/${media.id}/${crypto.randomUUID()}/video.mp4`;
+        const copied = await fetch(`${base}/storage/v1/object/copy`, {
+          method: "POST",
+          headers: { ...storageHeaders, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            bucketId: "organizer-staging",
+            sourceKey: sourcePath,
+            destinationBucket: "organizer-media",
+            destinationKey: path,
+          }),
+          signal: AbortSignal.timeout(60000),
+        });
+        if (!copied.ok)
+          return reply(
+            { message: "Penyalinan video belum berhasil; coba simpan kembali" },
+            503,
+          );
+        let committed = false;
+        try {
+          let properties;
+          try {
+            properties = await copiedVideoMetadata(
+              `${base}/storage/v1/object/authenticated/organizer-media/${path}`,
+              storageHeaders,
+              size,
+            );
+          } catch (error) {
+            return reply(
+              {
+                code:
+                  error instanceof Error &&
+                  ["video_size", "video_duration", "video_dimensions"].includes(
+                    error.message,
+                  )
+                    ? "VIDEO_LIMIT"
+                    : "VIDEO_FORMAT",
+              },
+              422,
+            );
+          }
+          await rest(
+            `media_files?id=eq.${media.id}&uploaded_by=eq.${actor.id}`,
+            {
+              status: "ready",
+              storage_bucket: "organizer-media",
+              storage_path: path,
+              mime_type: "video/mp4",
+              size_bytes: size,
+              ...properties,
+              poster_media_id: input.poster_id,
+              error_code: null,
+            },
+            "PATCH",
+          );
+          committed = true;
+          return reply({ id: media.id });
+        } finally {
+          if (!committed)
+            await fetch(`${base}/storage/v1/object/organizer-media`, {
+              method: "DELETE",
+              headers: {
+                ...storageHeaders,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ prefixes: [path] }),
+              signal: AbortSignal.timeout(15000),
+            }).catch(() => {});
+        }
+      }
       const source = await fetch(
         `${base}/storage/v1/object/authenticated/organizer-staging/${sourcePath}`,
-        { headers: storageHeaders, signal: AbortSignal.timeout(15000) },
+        { headers: storageHeaders, signal: AbortSignal.timeout(60000) },
       );
       if (!source.ok || !source.body)
         return reply({ message: "Unggah media belum selesai" }, 409);
@@ -908,7 +1072,7 @@ Deno.serve(async (req) => {
         const { done, value } = await reader.read();
         if (done) break;
         length += value.byteLength;
-        if (length > (video ? 20971520 : 5242880)) {
+        if (length > (video ? 52428800 : 5242880)) {
           await reader.cancel();
           return reply({ code: video ? "VIDEO_LIMIT" : "PHOTO_INVALID" }, 422);
         }
@@ -928,6 +1092,7 @@ Deno.serve(async (req) => {
         bytes.set(chunk, offset);
         offset += chunk.length;
       }
+      chunks.length = 0;
       let output = bytes,
         properties: {
           width: number;
@@ -994,7 +1159,7 @@ Deno.serve(async (req) => {
             "x-upsert": "true",
           },
           body: output,
-          signal: AbortSignal.timeout(15000),
+          signal: AbortSignal.timeout(60000),
         },
       );
       if (!uploaded.ok) throw new Error("storage");

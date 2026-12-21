@@ -152,7 +152,14 @@ function AdminEditorForm({
             (field) =>
               (!record || field.key !== "auth_user_id") &&
               !(module === "services" && field.key === "slug") &&
-              field.type !== "package_subcategory",
+              field.type !== "package_subcategory" &&
+              !(
+                module === "gallery_items" &&
+                (value.kind === "image"
+                  ? ["video_media_id", "poster_media_id"]
+                  : ["photo_media_id"]
+                ).includes(field.key)
+              ),
           )
           .map((field) => (
             <div
@@ -229,7 +236,17 @@ function AdminEditorForm({
                       ? (id) => change("hero_poster_id", id)
                       : undefined
                   }
-                  onChange={(next) => change(field.key, next)}
+                  onChange={(next) => {
+                    if (module === "gallery_items" && field.key === "kind")
+                      setValue((current) => ({
+                        ...current,
+                        kind: next,
+                        photo_media_id: null,
+                        video_media_id: null,
+                        poster_media_id: null,
+                      }));
+                    else change(field.key, next);
+                  }}
                   onBusyChange={(pending) =>
                     setUploads((current) =>
                       current[field.key] === pending

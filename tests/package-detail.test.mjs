@@ -109,6 +109,7 @@ test("detail link keeps the source theme and uses same-tab navigation for all en
       "@/i18n/navigation": { Link, usePathname: () => pathname },
       "next/image": { default: () => null },
       "next-intl": { useTranslations: () => (key) => key },
+      "@/lib/wedding/packages": await load("../src/lib/wedding/packages.ts"),
       "@/lib/wedding/package-inquiry": { shortPrice: (n) => String(n) },
       "./PackageShowcase.module.css": { default: styles },
       "./PackageCateringNotice": { default: () => null },

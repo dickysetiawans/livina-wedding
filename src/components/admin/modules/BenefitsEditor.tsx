@@ -5,8 +5,10 @@ export default function BenefitsEditor({
   value,
   disabled,
   onChange,
+  max = 50,
 }: {
   value: string[];
+  max?: number;
   disabled: boolean;
   onChange: (rows: string[]) => void;
 }) {
@@ -68,7 +70,7 @@ export default function BenefitsEditor({
         type="button"
         variant="outline"
         size="sm"
-        disabled={disabled || value.length >= 50}
+        disabled={disabled || value.length >= max}
         onClick={() => onChange([...value, ""])}
       >
         {t("addBenefit")}

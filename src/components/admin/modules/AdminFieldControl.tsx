@@ -62,10 +62,39 @@ export default function AdminFieldControl({
   else if (field.type === "benefits")
     control = (
       <BenefitsEditor
+        max={field.key === "summary_benefits" ? 8 : 50}
         value={Array.isArray(value) ? (value as string[]) : []}
         disabled={locked}
         onChange={onChange}
       />
+    );
+  else if (field.type === "gallery_kind" || field.type === "service_scope")
+    control = (
+      <select
+        id={id}
+        name={field.key}
+        value={String(
+          value || (field.type === "gallery_kind" ? "image" : "full"),
+        )}
+        disabled={locked}
+        className={selectClass}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        {(field.type === "gallery_kind"
+          ? [
+              ["image", "galleryPhoto"],
+              ["video", "galleryVideo"],
+            ]
+          : [
+              ["full", "scopeFull"],
+              ["wo_only", "scopeWo"],
+            ]
+        ).map(([key, label]) => (
+          <option key={key} value={key}>
+            {t(label)}
+          </option>
+        ))}
+      </select>
     );
   else if (field.type === "catering_source")
     control = (

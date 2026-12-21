@@ -21,6 +21,7 @@ export type ModuleCode =
   | "vendors"
   | "vendor_photos"
   | "films"
+  | "gallery_items"
   | "package_sections"
   | "package_variants"
   | "package_vendors";
@@ -65,6 +66,8 @@ export interface AdminField {
     | "package_subcategory"
     | "catering_source"
     | "package_kind"
+    | "gallery_kind"
+    | "service_scope"
     | "benefits"
     | "crew_assignments";
   required?: boolean;
@@ -91,6 +94,21 @@ export const modules: Record<ModuleCode, ModuleDefinition> = {
       { key: "region", type: "text", required: true, max: 150 },
       { key: "address", type: "textarea", max: 1000 },
       { key: "sort_order", type: "number", required: true },
+    ],
+  },
+  gallery_items: {
+    table: "gallery_items",
+    permission: "gallery_items",
+    sort: "sort_order",
+    columns: ["name", "kind", "sort_order", "status"],
+    fields: [
+      { key: "name", type: "text", required: true, max: 150 },
+      { key: "kind", type: "gallery_kind", required: true },
+      { key: "photo_media_id", type: "image" },
+      { key: "video_media_id", type: "video" },
+      { key: "poster_media_id", type: "image" },
+      { key: "sort_order", type: "number", required: true },
+      { key: "status", type: "status" },
     ],
   },
   films: {
@@ -226,6 +244,8 @@ export const modules: Record<ModuleCode, ModuleDefinition> = {
       { key: "subcategory_id", type: "package_subcategory" },
       { key: "package_kind", type: "package_kind", required: true },
       { key: "catering_source", type: "catering_source" },
+      { key: "service_scope", type: "service_scope" },
+      { key: "summary_benefits", type: "benefits" },
       { key: "price", type: "number", required: true },
       { key: "price_from", type: "checkbox" },
       { key: "benefits", type: "benefits", required: true },
@@ -417,15 +437,19 @@ export function emptyValues(module: ModuleCode): AdminValues {
             ? field.key === "copyright_start_year"
               ? new Date().getFullYear()
               : 0
-            : field.type === "status"
-              ? "draft"
-              : field.type === "catering_source"
-                ? "unspecified"
-                : field.type === "package_kind"
-                  ? "all_in"
-                  : ["image", "video"].includes(field.type)
-                    ? null
-                    : "",
+            : field.type === "gallery_kind"
+              ? "image"
+              : field.type === "service_scope"
+                ? "full"
+                : field.type === "status"
+                  ? "draft"
+                  : field.type === "catering_source"
+                    ? "unspecified"
+                    : field.type === "package_kind"
+                      ? "all_in"
+                      : ["image", "video"].includes(field.type)
+                        ? null
+                        : "",
     ]),
   );
 }
@@ -470,6 +494,25 @@ export function validateAdminValues(
   for (const field of modules[module].fields) {
     if (editing && field.createOnly) continue;
     const item = value[field.key];
+    if (field.type === "gallery_kind" || field.type === "service_scope") {
+      const allowed =
+        field.type === "gallery_kind"
+          ? ["image", "video"]
+          : ["full", "wo_only"];
+      if (!allowed.includes(String(item))) errors[field.key] = "invalid";
+      continue;
+    }
+    if (field.key === "summary_benefits") {
+      if (
+        !Array.isArray(item) ||
+        item.length > 8 ||
+        item.some(
+          (x) => typeof x !== "string" || !x.trim() || x.trim().length > 500,
+        )
+      )
+        errors[field.key] = "benefits";
+      continue;
+    }
     if (field.type === "crew_assignments") {
       const uuid =
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -618,6 +661,19 @@ export function validateAdminValues(
     errors.copyright_start_year = "invalid";
   if (module === "website" && value.hero_video_id && !value.hero_poster_id)
     errors.hero_poster_id = "required";
+  if (module === "gallery_items") {
+    if (value.kind === "image" && !value.photo_media_id)
+      errors.photo_media_id = "required";
+    if (value.kind === "video" && !value.video_media_id)
+      errors.video_media_id = "required";
+    if (
+      value.kind === "image" &&
+      (value.video_media_id || value.poster_media_id)
+    )
+      errors.video_media_id = "invalid";
+    if (value.kind === "video" && value.photo_media_id)
+      errors.photo_media_id = "invalid";
+  }
   if (module === "clients" && value.status === "published") {
     if (!value.photo_media_id) errors.photo_media_id = "required";
     if (value.publication_consent !== true)

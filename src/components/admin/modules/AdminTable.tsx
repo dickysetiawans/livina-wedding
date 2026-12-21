@@ -59,6 +59,8 @@ export default function AdminTable({
       }).format(value);
     if (key === "package_kind")
       return t(value === "all_in" ? "allIn" : "nonVenue");
+    if (key === "kind")
+      return t(value === "image" ? "galleryPhoto" : "galleryVideo");
     if (key === "role_id")
       return String(
         roles.find((role) => role.id === value)?.name || value || "—",

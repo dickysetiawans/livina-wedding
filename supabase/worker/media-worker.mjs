@@ -42,7 +42,7 @@ async function processOne() {
    throw new Error('SOURCE_NOT_FOUND');
   }
   if(!source.ok) throw new Error('SOURCE_DOWNLOAD_FAILED');
-  const limit=media.kind==='image'?5242880:41943040;
+  const limit=media.kind==='image'?5242880:52428800;
   const reader=source.body.getReader();let length=0;const chunks=[];
   for(;;){const {done,value}=await reader.read();if(done)break;length+=value.byteLength;if(length>limit){await reader.cancel();throw new Error('SOURCE_TOO_LARGE');}chunks.push(value);}
   if(length!==Number(media.source_size_bytes)||!length) throw new Error('SOURCE_SIZE_MISMATCH');
@@ -66,7 +66,7 @@ async function processOne() {
    // Batas hasil tetap diperiksa sebelum unggah, jangan merusak kualitas demi rasio.
   } else {
    const duration=Number(metadata.format.duration);
-   if(!Number.isFinite(duration)||duration<=0||duration>60||stream.width*stream.height>3840*2160||!['h264','hevc','vp8','vp9','av1','mpeg4'].includes(stream.codec_name)||!/(mp4|mov|webm|matroska)/.test(metadata.format.format_name)) throw new Error('INVALID_VIDEO');
+   if(!Number.isFinite(duration)||duration<=0||duration>300||stream.width*stream.height>3840*2160||!['h264','hevc','vp8','vp9','av1','mpeg4'].includes(stream.codec_name)||!/(mp4|mov|webm|matroska)/.test(metadata.format.format_name)) throw new Error('INVALID_VIDEO');
    await exec(ffmpeg,['-y','-v','error','-protocol_whitelist','file,pipe','-format_whitelist','jpeg_pipe,png_pipe,webp_pipe,mov,matroska,webm','-i',input,'-map','0:v:0','-map','0:a:0?','-vf',"scale=w='min(1920,iw)':h='min(1080,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2,fps=30",'-c:v','libx264','-preset','medium','-crf','26','-maxrate','1800k','-bufsize','3600k','-pix_fmt','yuv420p','-c:a','aac','-b:a','96k','-map_metadata','-1','-movflags','+faststart',output],{timeout:300000,windowsHide:true});
    if((await stat(output)).size>=length) throw new Error('VIDEO_ALREADY_OPTIMAL');
    const poster=join(directory,'poster.webp');
@@ -77,7 +77,7 @@ async function processOne() {
    const [record]=await api('media_files','POST',{kind:'image',status:'ready',original_name:'Poster video.webp',source_size_bytes:size,size_bytes:size,width:info.streams[0].width,height:info.streams[0].height,mime_type:'image/webp',storage_bucket:'organizer-media',storage_path:path,uploaded_by:media.uploaded_by,alt_text:media.alt_text,is_decorative:media.is_decorative});posterId=record.id;
   }
   const info=await probe(output),size=(await stat(output)).size;
-  if(size>(media.kind==='image'?5242880:20971520)) throw new Error('RESULT_TOO_LARGE');
+  if(size>(media.kind==='image'?5242880:52428800)) throw new Error('RESULT_TOO_LARGE');
   await put(outputPath,output,media.kind==='image'?'image/webp':'video/mp4');outputs.push(outputPath);
   const saved=await api(`media_files?id=eq.${media.id}`,'PATCH',{status:'ready',storage_bucket:'organizer-media',storage_path:outputPath,mime_type:media.kind==='image'?'image/webp':'video/mp4',size_bytes:size,width:info.streams[0].width,height:info.streams[0].height,duration_seconds:media.kind==='video'?Number(info.format.duration):null,poster_media_id:posterId||null,error_code:null,source_path:null});
   if(!saved.length) throw new Error('MEDIA_REMOVED');

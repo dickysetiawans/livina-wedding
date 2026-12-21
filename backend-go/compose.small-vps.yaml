@@ -1,0 +1,115 @@
+# Standalone file, not an override. Always use -f compose.small-vps.yaml.
+# Existing host Nginx owns 80/443; invitation containers/database are untouched.
+name: livina
+services:
+  postgres:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: livina
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=32MB
+      - -c
+      - effective_cache_size=96MB
+      - -c
+      - work_mem=1MB
+      - -c
+      - maintenance_work_mem=16MB
+      - -c
+      - autovacuum_work_mem=8MB
+      - -c
+      - autovacuum_max_workers=1
+      - -c
+      - max_connections=20
+      - -c
+      - max_parallel_workers_per_gather=0
+      - -c
+      - max_parallel_workers=0
+      - -c
+      - jit=off
+      - -c
+      - max_wal_size=256MB
+      - -c
+      - min_wal_size=64MB
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d livina"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 192m
+    memswap_limit: 256m
+    cpus: 0.35
+    networks: [database]
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+  api:
+    build:
+      context: ..
+      dockerfile: backend-go/Dockerfile.prebuilt
+    image: livina-api:small
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://livina_api:${API_DB_PASSWORD:?set API_DB_PASSWORD}@postgres:5432/livina?sslmode=disable
+      PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?set ALLOWED_ORIGINS}
+      FRONTEND_URL: ${FRONTEND_URL:?set FRONTEND_URL}
+      TRUSTED_PROXY_CIDRS: ${TRUSTED_PROXY_CIDRS:-172.16.0.0/12}
+      DB_MAX_CONNS: "4"
+      LOGIN_CONCURRENCY: "1"
+      GOMAXPROCS: "1"
+      GOMEMLIMIT: 128MiB
+      SMTP_ADDR: ${SMTP_ADDR:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    volumes:
+      - media_data:/var/lib/livina/media
+    ports: ["127.0.0.1:8082:8080"]
+    networks: [database,edge]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 256m
+    memswap_limit: 320m
+    cpus: 0.50
+    pids_limit: 96
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+  setup:
+    image: livina-api:small
+    profiles: [tools]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_ADMIN_URL: postgres://postgres:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/livina?sslmode=disable
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?set API_DB_PASSWORD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_NAME: ${ADMIN_NAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      GOMAXPROCS: "1"
+      GOMEMLIMIT: 128MiB
+    command: [migrate]
+    networks: [database]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 192m
+    memswap_limit: 256m
+    cpus: 0.50
+networks:
+  database:
+    internal: true
+  edge: {}
+volumes:
+  postgres_data: {}
+  media_data: {}

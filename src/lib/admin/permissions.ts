@@ -22,6 +22,7 @@ export function withAdminPermissions(context: SessionContext): SessionContext {
     "vendors",
     "vendor_photos",
     "films",
+    "gallery_items",
     "package_sections",
     "package_variants",
     "package_vendors",

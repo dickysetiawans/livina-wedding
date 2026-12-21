@@ -47,7 +47,7 @@ test('kedua style mendapat kontak aktif berurutan dengan pesan ter-encode; dafta
 const edgeSource=await readFile(new URL('../supabase/functions/organizer-api/index.ts',import.meta.url),'utf8');
 const compiled=ts.transpileModule(edgeSource,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
 const photo=await sharp({create:{width:48,height:64,channels:4,background:{r:20,g:100,b:50,alpha:0.6}}}).webp().toBuffer();
-function runtime({owner=actor,permission=true,bytes=photo,ready=false,size=bytes.length,storageFails=false,kind="image",posterPresent=true}={}) {
+function runtime({owner=actor,permission=true,bytes=photo,ready=false,size=bytes.length,storageFails=false,kind="image",posterPresent=true,rangeStatus=206}={}) {
  let handler;const calls=[],warnings=[];
  const env={SUPABASE_URL:'https://supabase.test',SUPABASE_SERVICE_ROLE_KEY:'test-service',SUPABASE_ANON_KEY:'test-public',ORGANIZER_ALLOWED_ORIGINS:'https://livina.test'};
  const media={id,uploaded_by:owner,kind,processing_mode:'direct',status:ready?'ready':'processing',source_path:`${actor}/${id}/source`,source_size_bytes:size};
@@ -59,6 +59,12 @@ function runtime({owner=actor,permission=true,bytes=photo,ready=false,size=bytes
    if(String(url).includes('kind=eq.image'))return Response.json(posterPresent?[{id:actor,kind:'image',status:'ready',uploaded_by:actor}]:[]);
    return Response.json(owner===actor?[media]:[]);
   }
+  if(String(url).endsWith('/object/copy'))return Response.json({}, {status:storageFails?500:200});
+  if(String(url).includes('/object/authenticated/organizer-media/')){
+   const range=new Headers(init.headers).get('range').match(/bytes=(\d+)-(\d+)/),start=Number(range[1]),end=Number(range[2]);
+   return new Response(bytes.subarray(start,end+1),{status:rangeStatus,headers:{'content-range':`bytes ${start}-${end}/${size}`}});
+  }
+  if(String(url).endsWith('/object/organizer-media')&&init.method==='DELETE')return Response.json({});
   if(String(url).includes('/object/authenticated/organizer-staging/'))return new Response(bytes);
   if(String(url).includes('/object/organizer-media/')&&init.method==='POST')return Response.json({}, {status:storageFails?500:200});
   if(String(url).includes('/rest/v1/media_files')&&init.method==='PATCH')return Response.json([{...media,...JSON.parse(init.body)}]);
@@ -151,7 +157,7 @@ test('MP4 sesuai batas langsung ready dengan poster, tanpa worker atau polling',
  assert.equal(run.calls.some(call=>call.url.includes('claim_media')),false);
 });
 test('MP4 rusak, codec lain, durasi/resolusi berlebih, referensi eksternal dan fragmented ditolak',async()=>{
- for(const options of [{duration:61},{width:3840,height:2160},{codec:'hvc1'},{external:true},{fragmented:true},{badOffset:true}]){
+ for(const options of [{duration:301},{width:3840,height:2160},{codec:'hvc1'},{external:true},{fragmented:true},{badOffset:true}]){
   const run=runtime({bytes:movie(options),kind:'video'});const response=await run.invoke({action:'finish-video',id,poster_id:actor});
   assert.equal(response.status,422);assert.equal(run.calls.some(call=>call.method==='PATCH'),false);
  }
@@ -161,10 +167,10 @@ test('video wajib menggunakan poster siap milik aktor sebelum bisa ready',async(
  const run=runtime({bytes:movie(),kind:'video',posterPresent:false});
  const response=await run.invoke({action:'finish-video',id,poster_id:actor});assert.equal(response.status,422);assert.equal((await response.json()).code,'VIDEO_POSTER');assert.equal(run.calls.some(call=>call.url.includes('/storage/')),false);
 });
-test('upload video baru memakai direct dan menolak WebM/lebih dari 20 MB dengan kode jelas',async()=>{
+test('upload video baru memakai direct dan menolak WebM/lebih dari 50 MB dengan kode jelas',async()=>{
  const run=runtime({kind:'video'});assert.equal((await run.invoke({action:'upload-video',kind:'video',mime:'video/mp4',name:'video.mp4',size:123})).status,200);
  const created=JSON.parse(run.calls.find(call=>call.url.endsWith('/rest/v1/media_files')&&call.method==='POST').body);assert.equal(created.processing_mode,'direct');
- for(const [mime,size,code] of [['video/webm',123,'VIDEO_FORMAT'],['video/mp4',20971521,'VIDEO_LIMIT']]){
+ for(const [mime,size,code] of [['video/webm',123,'VIDEO_FORMAT'],['video/mp4',52428801,'VIDEO_LIMIT']]){
   const response=await runtime().invoke({action:'upload-video',kind:'video',mime,name:'video',size});assert.equal(response.status,422);assert.equal((await response.json()).code,code);
  }
 });
@@ -180,9 +186,9 @@ test('video dan poster tetap lokal sebelum Simpan; retry tidak mengunggah ulang 
 const videoRules=await load('../src/lib/media/video.ts');
 test('validasi lokal video menolak format/ukuran/durasi/resolusi tanpa request cloud',()=>{
  assert.throws(()=>videoRules.validateVideoFile(new File(['x'],'x.webm',{type:'video/webm'})),/videoFormat/);
- assert.throws(()=>videoRules.validateVideoFile({type:'video/mp4',size:20971521}),/videoLimit/);
- for(const values of [[3840,2160,2],[1280,720,61],[0,720,2],[1280,720,Infinity]])assert.throws(()=>videoRules.validateVideoMetadata(...values),/videoLimit/);
- assert.doesNotThrow(()=>videoRules.validateVideoMetadata(1080,1920,60));
+ assert.throws(()=>videoRules.validateVideoFile({type:'video/mp4',size:52428801}),/videoLimit/);
+ for(const values of [[3840,2160,2],[1280,720,301],[0,720,2],[1280,720,Infinity]])assert.throws(()=>videoRules.validateVideoMetadata(...values),/videoLimit/);
+ assert.doesNotThrow(()=>videoRules.validateVideoMetadata(1080,1920,300));
 });
 
 
@@ -205,4 +211,19 @@ test('pembatalan membaca video lokal melepaskan resource dan tidak menghasilkan 
   const controller=new AbortController();const pending=videoRules.videoPoster(new File(['mp4'],'video.mp4',{type:'video/mp4'}),controller.signal);controller.abort();
   await assert.rejects(()=>pending,/videoCancelled/);assert.equal(cleaned,true);
  }finally{globalThis.document=previous;}
+});
+
+test('large MP4 uses private copy plus bounded range reads and cleans invalid copies',async()=>{
+ const small=movie({duration:300});
+ // Append a valid free box, retaining real sample offsets from the original movie.
+ const free=Buffer.alloc(21*1024*1024);free.writeUInt32BE(free.length,0);free.write('free',4);
+ const bytes=Buffer.concat([small,free]);
+ const run=runtime({bytes,kind:'video'});assert.equal((await run.invoke({action:'finish-video',id,poster_id:actor})).status,200);
+ assert.ok(run.calls.some(c=>c.url.endsWith('/object/copy')));
+ assert.equal(run.calls.some(c=>c.url.includes('authenticated/organizer-staging')),false);
+ const reads=run.calls.filter(c=>c.headers.has('Range'));assert.ok(reads.length>0);assert.ok(reads.every(c=>Number(c.headers.get('Range').split('-')[1])-Number(c.headers.get('Range').split('=')[1].split('-')[0])<8388608));
+ for(const options of [{bytes:Buffer.concat([movie({duration:301}),free])},{bytes,rangeStatus:200}]){
+  const invalid=runtime({...options,kind:'video'});assert.equal((await invalid.invoke({action:'finish-video',id,poster_id:actor})).status,422);
+  assert.equal(invalid.calls.some(c=>c.method==='PATCH'),false);assert.ok(invalid.calls.some(c=>c.method==='DELETE'));
+ }
 });

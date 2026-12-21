@@ -1,4 +1,6 @@
 "use client";
+import {packageCoverageKey} from "@/lib/wedding/packages";
+
 import { useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -74,7 +76,7 @@ export default function PackageDetails({
             <p className={styles.eyebrow}>{t("detailEyebrow")}</p>
             <p className={styles.tags}>
               {group} /{" "}
-              {t(item.package_kind === "all_in" ? "allIn" : "nonVenue")}
+              {t(packageCoverageKey(item))}
             </p>
             <h1>{item.name}</h1>
             <PackageCateringNotice

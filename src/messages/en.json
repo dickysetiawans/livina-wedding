@@ -8,14 +8,14 @@
     "remove": "Hapus pilihan",
     "cancelSelection": "Batalkan pilihan baru",
     "photoHint": "JPG, PNG, atau WebP, maksimal 5 MB. Foto diunggah setelah Anda menekan Simpan.",
-    "videoHint": "MP4 H.264, audio AAC atau tanpa audio. Maksimal 20 MB, 60 detik dan Full HD. Poster otomatis; video diunggah setelah menekan Simpan.",
+    "videoHint": "MP4 H.264, audio AAC atau tanpa audio. Maksimal 50 MB, 5 menit dan Full HD. Poster otomatis; video diunggah setelah menekan Simpan.",
     "photoAlt": "Foto {name}",
     "noUpload": "Akun Anda tidak memiliki izin mengunggah media.",
     "uploading": "Mengunggah berkas…",
     "processing": "Media sedang diproses. Tunggu hingga siap sebelum menyimpan form.",
     "processingSlow": "Media belum siap atau statusnya belum dapat dibaca. Periksa lagi beberapa saat, atau batalkan pilihan baru.",
     "processingFailed": "Media gagal diproses. Pilih berkas lain atau coba unggah kembali.",
-    "videoError": "Video belum dapat digunakan. Pilih MP4/WebM maksimal 40 MB dan periksa koneksi.",
+    "videoError": "Video belum dapat digunakan. Pilih MP4/WebM maksimal 50 MB dan periksa koneksi.",
     "retry": "Periksa lagi",
     "cropTitle": "Atur foto sebelum disimpan",
     "cropHint": "Geser foto untuk mengatur posisi, lalu sesuaikan zoom. Tombol panah juga dapat digunakan untuk menggeser foto.",
@@ -26,7 +26,7 @@
     "preparing": "Menyiapkan foto…",
     "cropError": "Foto belum dapat dipotong. Coba pilih ulang berkas gambar yang valid.",
     "videoFormat": "Gunakan video MP4 dengan codec H.264 dan audio AAC (atau tanpa audio). WebM, HEVC dan MP4 terfragmentasi perlu diekspor ulang terlebih dahulu.",
-    "videoLimit": "Video maksimal 20 MB, 60 detik dan Full HD (1920 × 1080 atau 1080 × 1920).",
+    "videoLimit": "Video maksimal 50 MB, 5 menit dan Full HD (1920 × 1080 atau 1080 × 1920).",
     "videoRead": "Video belum dapat dibaca. Coba pilih ulang atau ekspor ke MP4 H.264.",
     "videoReading": "Menyiapkan preview dan poster video…",
     "videoPosterAlt": "Poster video pernikahan"
@@ -73,7 +73,8 @@
       "owner": "Pendiri",
       "packages": "Paket",
       "vendors": "Vendor",
-      "films": "Video"
+      "films": "Video",
+      "gallery": "Galeri"
     },
     "eyebrow": "Wedding planner & organizer",
     "explore": "Jelajahi layanan",
@@ -108,7 +109,7 @@
     "loginDescription": "Akses khusus administrator dan pengelola Livina Wedding.",
     "back": "Kembali ke website",
     "checking": "Memeriksa sesi�",
-    "configuration": "Koneksi Supabase belum diatur. Isi konfigurasi proyek untuk mengaktifkan login.",
+    "configuration": "Koneksi backend belum diatur. Isi konfigurasi proyek untuk mengaktifkan login.",
     "activationTitle": "Buat kata sandi akun",
     "activationHint": "Selesaikan undangan Anda untuk masuk ke panel Livina.",
     "password": "Kata sandi baru",
@@ -209,7 +210,7 @@
     "seoDescription": "Livina Wedding membantu merencanakan dan mengoordinasikan hari pernikahan Anda. Jelajahi layanan, pilihan paket, tim Crew, dan cerita pasangan kami."
   },
   "crew": {
-    "previewHint": "Pratinjau tampilan. Penyimpanan dan unggah foto tersedia setelah Supabase Livina dikonfigurasi.",
+    "previewHint": "Pratinjau tampilan. Penyimpanan dan unggah foto tersedia setelah backend Livina dikonfigurasi.",
     "previewForm": "Lihat form anggota",
     "title": "The Crew",
     "adminTitle": "Kelola The Crew",
@@ -297,8 +298,8 @@
     "signedInAs": "Masuk sebagai {name}",
     "security": "Verifikasi keamanan login",
     "captchaError": "Verifikasi keamanan belum dapat dimuat. Muat ulang halaman.",
-    "setupTitle": "Koneksi Supabase Livina belum diatur",
-    "setupHint": "Isi konfigurasi sesuai supabase/README.md untuk mengaktifkan penyimpanan data, login, dan unggah foto.",
+    "setupTitle": "Koneksi backend Livina belum diatur",
+    "setupHint": "Isi konfigurasi backend yang dipilih untuk mengaktifkan penyimpanan data, login, dan unggah foto.",
     "noAccess": "Akun ini tidak memiliki izin membaca data tim. Hubungi administrator Livina.",
     "validation": {
       "required": "Kolom ini wajib diisi.",
@@ -310,9 +311,9 @@
       "requiredPosition": "Pilih jabatan dari data master."
     },
     "errors": {
-      "configuration": "Konfigurasi Supabase Livina belum tersedia.",
+      "configuration": "Konfigurasi backend Livina belum tersedia.",
       "session": "Login gagal atau sesi berakhir. Periksa akun dan masuk kembali.",
-      "authRejected": "Supabase menolak autentikasi akun. Detail penyebab tersedia pada log organizer_login_rejected di server.",
+      "authRejected": "Akun belum dapat masuk. Periksa email, password, dan status akses akun.",
       "captchaRejected": "CAPTCHA masih aktif di Supabase Auth. Matikan Enable Captcha protection pada Authentication → Attack Protection, lalu simpan.",
       "accountAccess": "Autentikasi berhasil, tetapi profil aplikasi atau role aktif belum tersedia untuk akun ini.",
       "sessionSetup": "Autentikasi berhasil, tetapi sesi admin belum dapat diverifikasi. Periksa konfigurasi sesi aplikasi.",
@@ -328,7 +329,7 @@
       "upload": "Unggahan gagal. Pilih ulang berkas dan coba lagi.",
       "photoInvalid": "Foto hasil crop belum dapat dibaca. Pilih dan crop ulang foto, lalu simpan kembali.",
       "videoFormat": "Gunakan video MP4 dengan codec H.264 dan audio AAC (atau tanpa audio). WebM, HEVC dan MP4 terfragmentasi perlu diekspor ulang terlebih dahulu.",
-      "videoLimit": "Video maksimal 20 MB, 60 detik dan Full HD (1920 × 1080 atau 1080 × 1920).",
+      "videoLimit": "Video maksimal 50 MB, 5 menit dan Full HD (1920 × 1080 atau 1080 × 1920).",
       "videoPoster": "Poster video belum siap. Pilih ulang video agar poster dibuat otomatis."
     },
     "isFounder": "Founder",
@@ -1227,7 +1228,8 @@
       "package_sections": "Rincian & Ketentuan Paket",
       "package_variants": "Harga & Venue Paket",
       "package_vendors": "Vendor Paket",
-      "films": "Video Cerita"
+      "films": "Video Cerita",
+      "gallery_items": "Galeri"
     },
     "descriptions": {
       "users": "Kelola akun pengelola. Setiap pengguna mempunyai tepat satu role. Akun baru menerima undangan untuk membuat kata sandi.",
@@ -1249,7 +1251,8 @@
       "package_sections": "Kelola seluruh kelompok benefit, menu, bonus, catatan paket, dan mekanisme booking. Catatan pemeriksaan hanya terlihat oleh admin.",
       "package_variants": "Kelola harga setiap pilihan paket, jumlah tamu, dan venue. Jumlah tamu 0 menandakan belum dicantumkan dalam sumber.",
       "package_vendors": "Atur vendor bawaan dan pilihan upgrade beserta biaya dan keterangannya untuk setiap paket.",
-      "films": "Kelola beberapa video dan thumbnail. Nama hanya untuk admin; tidak ditampilkan di website."
+      "films": "Kelola beberapa video dan thumbnail. Nama hanya untuk admin; tidak ditampilkan di website.",
+      "gallery_items": "Kelola card foto dan video galeri umum Livina."
     },
     "fields": {
       "name": "Nama",
@@ -1324,11 +1327,14 @@
       "seo_site_name": "Nama situs di Google",
       "seo_title": "Judul hasil pencarian Google",
       "seo_description": "Deskripsi hasil pencarian Google",
-      "favicon_media_id": "Ikon website / favicon"
+      "favicon_media_id": "Ikon website / favicon",
+      "summary_benefits": "Ringkasan manfaat pada kartu paket (maksimal 8)",
+      "service_scope": "Cakupan layanan",
+      "kind": "Jenis media"
     },
     "hints": {
-      "email": "Saat edit, email mengikuti akun Supabase Auth dan tidak diubah melalui profil.",
-      "auth_user_id": "Isi bila akun sudah dibuat di Supabase Auth. Kosongkan untuk mengirim undangan akun baru.",
+      "email": "Saat edit, email mengikuti akun autentikasi dan tidak diubah melalui profil.",
+      "auth_user_id": "Isi bila akun autentikasi sudah dibuat pada backend yang dipilih. Kosongkan untuk mengirim undangan akun baru.",
       "role_id": "Pilih satu role untuk pengguna ini.",
       "code": "Gunakan kode huruf kecil. Permission memakai pola modul.aksi, misalnya services.read.",
       "slug": "Huruf kecil, angka, dan tanda hubung. Contoh: wedding-planner.",
@@ -1349,7 +1355,8 @@
       "seo_title": "Contoh: LIVINA WEDDING | Wedding Organizer & Wedding Planner.",
       "seo_description": "Ringkasan website untuk hasil pencarian. Berbeda dengan subtitle pada halaman utama.",
       "favicon_media_id": "Unggah logo persegi yang jelas. Ikon pencarian dibuat 96 × 96 piksel.",
-      "poster_media_id": "Opsional. Jika kosong, memakai thumbnail otomatis dari video."
+      "poster_media_id": "Opsional. Jika kosong, memakai thumbnail otomatis dari video.",
+      "summary_benefits": "Isi manfaat ringkas khusus paket ini. Rincian layanan lengkap tetap terpisah. Jika kosong, ringkasan diambil dari kelompok layanan."
     },
     "add": "Tambah data",
     "edit": "Edit",
@@ -1386,7 +1393,7 @@
     "pagination": "Halaman {page} dari {pages} � {total} data",
     "chooseRole": "Pilih role",
     "deleteHint": "Hapus {name}? Data yang masih dipakai akan ditolak oleh database.",
-    "deleteUserHint": "Hapus profil pengelola {name}? Akses aplikasi dicabut. Akun Supabase Auth tetap ada dan tidak dihapus melalui halaman ini. Administrator aktif terakhir dilindungi.",
+    "deleteUserHint": "Hapus profil pengelola {name}? Akses aplikasi dicabut. Akun autentikasi tetap ada dan tidak dihapus melalui halaman ini. Administrator aktif terakhir dilindungi.",
     "resetPassword": "Reset password",
     "inviteHint": "Pengguna baru menerima email undangan untuk membuat kata sandi. Jika akun Auth sudah ada, hubungkan dengan UUID-nya.",
     "rolePermissionsHint": "Pilih satu role, lalu tentukan permission yang dimilikinya. Perubahan disimpan sekaligus.",
@@ -1407,7 +1414,7 @@
       "profile": "Profil",
       "templates": "Template"
     },
-    "videoHint": "MP4 atau WebM, maksimal 40 MB. Tunggu status Siap sebelum memilih video. Video akan diproses beserta poster-nya.",
+    "videoHint": "MP4 atau WebM, maksimal 50 MB. Tunggu status Siap sebelum memilih video. Video akan diproses beserta poster-nya.",
     "uploadVideo": "Unggah video",
     "noVideo": "Tanpa video",
     "selectedVideo": "Video yang sudah dipilih",
@@ -1436,7 +1443,7 @@
       "migration": "Struktur modul belum tersedia atau belum dapat dibaca. Terapkan migration terbaru sesuai panduan lalu muat ulang.",
       "duplicate": "Data dengan nama atau kode tersebut sudah ada. Periksa kembali nilai yang diisi.",
       "inUse": "Data masih dipakai dan tidak dapat dihapus.",
-      "unavailable": "Layanan belum tersedia. Periksa konfigurasi Supabase.",
+      "unavailable": "Layanan belum tersedia. Periksa konfigurasi backend.",
       "request": "Permintaan belum berhasil. Periksa data dan izin akun, lalu coba kembali.",
       "validation": "Periksa kembali kolom yang diisi.",
       "stale": "Data tidak ditemukan atau aksesnya sudah berubah. Muat ulang daftar.",
@@ -1449,9 +1456,11 @@
       "alt": "Deskripsi foto tidak valid.",
       "photoInvalid": "Foto hasil crop belum dapat dibaca. Pilih dan crop ulang foto, lalu simpan kembali.",
       "videoFormat": "Gunakan video MP4 dengan codec H.264 dan audio AAC (atau tanpa audio). WebM, HEVC dan MP4 terfragmentasi perlu diekspor ulang terlebih dahulu.",
-      "videoLimit": "Video maksimal 20 MB, 60 detik dan Full HD (1920 × 1080 atau 1080 × 1920).",
+      "videoLimit": "Video maksimal 50 MB, 5 menit dan Full HD (1920 × 1080 atau 1080 × 1920).",
       "videoPoster": "Poster video belum siap. Pilih ulang video agar poster dibuat otomatis.",
-      "packageRelation": "Kategori/subkategori tidak sesuai atau benefit tidak valid. Periksa pilihan dan muat ulang data."
+      "packageRelation": "Kategori/subkategori tidak sesuai atau benefit tidak valid. Periksa pilihan dan muat ulang data.",
+      "websiteMigration": "Struktur Pengaturan Website belum lengkap. Jalankan query 202612100006_repair_website_vendor_setting.sql, lalu muat ulang.",
+      "inviteEmail": "Undangan belum dapat dikirim. Periksa konfigurasi dan koneksi SMTP backend."
     },
     "templateHint": "Pilih satu template untuk halaman utama /. Pilihan hanya Style 1 dan Style 2; template tidak dapat ditambahkan atau dihapus melalui admin.",
     "previewTemplate": "Buka pratinjau",
@@ -1492,7 +1501,11 @@
     "cateringUnspecified": "Belum ditentukan",
     "cateringVenue": "Catering dari venue",
     "cateringPackage": "Catering sesuai paket",
-    "cateringNone": "Tidak termasuk catering"
+    "cateringNone": "Tidak termasuk catering",
+    "galleryPhoto": "Foto",
+    "galleryVideo": "Video",
+    "scopeFull": "Paket layanan pernikahan",
+    "scopeWo": "Layanan WO"
   },
   "websiteSettings": {
     "intro": "Satu pengaturan untuk Style 1 dan Style 2: identitas, video utama, bagian Cinta dalam setiap detail, serta daftar kontak. Terbitkan agar perubahan tampil di website.",
@@ -1579,8 +1592,8 @@
     "totalPackagePrice": "Harga total paket",
     "withoutVenueCatering": "Venue dan catering tidak termasuk",
     "allCoverage": "Semua Jenis",
-    "coverageAllIn": "Venue & Catering Termasuk",
-    "coverageNonVenue": "Tanpa Venue",
+    "coverageAllIn": "All In — Termasuk Venue & Catering",
+    "coverageNonVenue": "Non Venue — Termasuk Catering",
     "coverageWithoutCatering": "Tanpa Venue & Catering",
     "coverageLabel": "Jenis layanan",
     "subcultureLabel": "Pilihan adat",
@@ -1588,7 +1601,8 @@
     "fixedPrice": "Harga paket tetap",
     "benefitIntro": "Rincian layanan untuk membantu persiapan dan pelaksanaan acara Anda.",
     "askShort": "Tanyakan Paket & Tanggal",
-    "heroOffer": "Paket pilihan Anda"
+    "heroOffer": "Paket pilihan Anda",
+    "coverageWo": "Layanan WO"
   },
   "weddingVendors": {
     "title": "Vendor & Hasil Karya",
@@ -1614,5 +1628,15 @@
     "position": "Video {current} dari {total}",
     "unavailable": "Video belum dapat diputar. Silakan coba lagi.",
     "navigation": "Pilihan video"
+  },
+  "weddingGallery": {
+    "title": "Galeri Momen Livina",
+    "types": "Jenis galeri",
+    "image": "Foto",
+    "video": "Video",
+    "openPhoto": "Lihat foto",
+    "openVideo": "Putar video",
+    "empty": "Belum ada karya untuk ditampilkan.",
+    "more": "Tampilkan lebih banyak"
   }
 }

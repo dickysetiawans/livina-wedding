@@ -1,6 +1,6 @@
 export function validateVideoFile(file: File) {
   if (file.type !== "video/mp4") throw new Error("videoFormat");
-  if (!file.size || file.size > 20971520) throw new Error("videoLimit");
+  if (!file.size || file.size > 52428800) throw new Error("videoLimit");
 }
 export function validateVideoMetadata(
   width: number,
@@ -12,7 +12,7 @@ export function validateVideoMetadata(
     Math.min(width, height, duration) <= 0 ||
     Math.max(width, height) > 1920 ||
     Math.min(width, height) > 1080 ||
-    duration > 60
+    duration > 300
   )
     throw new Error("videoLimit");
 }

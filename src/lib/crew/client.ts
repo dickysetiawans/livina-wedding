@@ -10,9 +10,23 @@ import type {
 } from "./types";
 import { crewPayload, validateCrew, uuidPattern } from "./validation";
 
-const base = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
-const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
-export const configured = Boolean(base && key && !key.startsWith("sb_secret_"));
+// Provider changes require a Vercel rebuild. Never fall back across databases.
+const provider = process.env.NEXT_PUBLIC_BACKEND_PROVIDER || "supabase";
+const base = (
+  provider === "go"
+    ? process.env.NEXT_PUBLIC_GO_API_URL || ""
+    : process.env.NEXT_PUBLIC_SUPABASE_URL || ""
+).replace(/\/$/, "");
+const key =
+  provider === "go"
+    ? "go-public"
+    : process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
+export const configured = Boolean(
+  ["go", "supabase"].includes(provider) &&
+  base &&
+  key &&
+  !key.startsWith("sb_secret_"),
+);
 
 type Session = {
   access_token: string;
@@ -84,7 +98,14 @@ async function call<T>(
         body: body === undefined ? undefined : JSON.stringify(body),
         cache: "no-store",
         credentials: auth ? "same-origin" : "omit",
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(
+          typeof body === "object" &&
+            body !== null &&
+            "action" in body &&
+            body.action === "finish-video"
+            ? 150000
+            : 25000,
+        ),
       }),
       auth ? "session" : "authRejected",
     );
@@ -217,7 +238,7 @@ async function uploadMedia(
         : ["video/mp4"]
     ).includes(file.type) ||
     !file.size ||
-    file.size > (kind === "image" ? 5242880 : 20971520)
+    file.size > (kind === "image" ? 5242880 : 52428800)
   )
     throw new CrewApiError("file");
   if (kind === "image" && (!altText.trim() || altText.trim().length > 300))
@@ -248,7 +269,7 @@ async function uploadMedia(
     method: "PUT",
     headers: { "Content-Type": file.type },
     body: file,
-    signal: AbortSignal.timeout(120000),
+    signal: AbortSignal.timeout(600000),
   });
   if (!result.ok) throw new CrewApiError("upload");
   await call("functions/v1/organizer-api", "POST", {

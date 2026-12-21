@@ -28,6 +28,7 @@ export function publishedSections(content: WeddingPageContent) {
       ? ["crew"]
       : []),
     ...(content.testimonials.length ? ["stories"] : []),
+    ...(content.gallery?.length ? ["gallery"] : []),
     ...(content.settings?.show_vendor_section === true &&
     content.vendors?.length
       ? ["vendors"]

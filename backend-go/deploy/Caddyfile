@@ -1,0 +1,15 @@
+{
+ email {$ACME_EMAIL}
+}
+{$BACKEND_DOMAIN} {
+ request_body {
+  max_size 53477376
+ }
+ header {
+  X-Content-Type-Options nosniff
+  Referrer-Policy no-referrer
+ }
+ reverse_proxy api:8080 {
+  header_up X-Livina-Client-IP {remote_host}
+ }
+}

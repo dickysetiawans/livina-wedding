@@ -1,10 +1,22 @@
 import "server-only";
 import type { PublicCrewMember } from "./types";
 
-const base = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
-const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
+// Provider changes require a Vercel rebuild. Never fall back across databases.
+const provider = process.env.NEXT_PUBLIC_BACKEND_PROVIDER || "supabase";
+const base = (
+  provider === "go"
+    ? process.env.NEXT_PUBLIC_GO_API_URL || ""
+    : process.env.NEXT_PUBLIC_SUPABASE_URL || ""
+).replace(/\/$/, "");
+const key =
+  provider === "go"
+    ? "go-public"
+    : process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
 export const publicConfigured = Boolean(
-  base && key && !key.startsWith("sb_secret_"),
+  ["go", "supabase"].includes(provider) &&
+  base &&
+  key &&
+  !key.startsWith("sb_secret_"),
 );
 
 export async function publicRpc<T>(
@@ -14,7 +26,8 @@ export async function publicRpc<T>(
     | "public_content"
     | "public_template"
     | "public_vendors"
-    | "public_films",
+    | "public_films"
+    | "public_gallery",
   body: object = {},
   timeoutMs = 15000,
 ): Promise<T> {

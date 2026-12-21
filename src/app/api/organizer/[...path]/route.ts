@@ -1,3 +1,4 @@
+export const maxDuration = 180;
 import {
   privateHeaders,
   routeSession,
@@ -171,6 +172,7 @@ async function handle(request: Request, params: Promise<{ path: string[] }>) {
       session.token,
       {
         method: request.method,
+        signal: body && JSON.parse(body).action === "finish-video" ? AbortSignal.timeout(120000) : undefined,
         body,
         headers: path.startsWith("functions/")
           ? { Origin: new URL(request.url).origin }

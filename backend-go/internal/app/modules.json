@@ -1,0 +1,304 @@
+{
+  "venues": {
+    "key": "venues",
+    "permission": "venues",
+    "adminOnly": false,
+    "fields": [
+      "name",
+      "region",
+      "address",
+      "sort_order"
+    ]
+  },
+  "gallery_items": {
+    "key": "gallery_items",
+    "permission": "gallery_items",
+    "adminOnly": false,
+    "fields": [
+      "name",
+      "kind",
+      "photo_media_id",
+      "video_media_id",
+      "poster_media_id",
+      "sort_order",
+      "status"
+    ]
+  },
+  "films": {
+    "key": "films",
+    "permission": "films",
+    "adminOnly": false,
+    "fields": [
+      "name",
+      "video_media_id",
+      "poster_media_id",
+      "sort_order",
+      "status"
+    ]
+  },
+  "vendor_photos": {
+    "key": "vendor_photos",
+    "permission": "vendor_photos",
+    "adminOnly": false,
+    "fields": [
+      "vendor_id",
+      "name",
+      "photo_media_id",
+      "caption",
+      "sort_order",
+      "status"
+    ]
+  },
+  "vendors": {
+    "key": "vendors",
+    "permission": "vendors",
+    "adminOnly": false,
+    "fields": [
+      "photo_media_id",
+      "name",
+      "vendor_category",
+      "instagram",
+      "description",
+      "is_active",
+      "is_default",
+      "upgrade_price",
+      "sort_order"
+    ]
+  },
+  "package_sections": {
+    "key": "package_sections",
+    "permission": "package_sections",
+    "adminOnly": false,
+    "fields": [
+      "package_id",
+      "name",
+      "benefits",
+      "review_note",
+      "sort_order",
+      "status"
+    ]
+  },
+  "package_variants": {
+    "key": "package_variants",
+    "permission": "package_variants",
+    "adminOnly": false,
+    "fields": [
+      "package_id",
+      "name",
+      "pax",
+      "venue_id",
+      "price",
+      "notes",
+      "sort_order",
+      "status"
+    ]
+  },
+  "package_vendors": {
+    "key": "package_vendors",
+    "permission": "package_vendors",
+    "adminOnly": false,
+    "fields": [
+      "package_id",
+      "name",
+      "vendor_id",
+      "is_included",
+      "price",
+      "notes",
+      "sort_order",
+      "status"
+    ]
+  },
+  "package_categories": {
+    "key": "package_categories",
+    "permission": "package_categories",
+    "adminOnly": false,
+    "fields": [
+      "name",
+      "has_subcategories",
+      "is_active",
+      "sort_order"
+    ]
+  },
+  "package_subcategories": {
+    "key": "package_subcategories",
+    "permission": "package_subcategories",
+    "adminOnly": false,
+    "fields": [
+      "category_id",
+      "name",
+      "is_active",
+      "sort_order"
+    ]
+  },
+  "packages": {
+    "key": "packages",
+    "permission": "packages",
+    "adminOnly": false,
+    "fields": [
+      "name",
+      "category_id",
+      "subcategory_id",
+      "package_kind",
+      "catering_source",
+      "service_scope",
+      "summary_benefits",
+      "price",
+      "price_from",
+      "benefits",
+      "service_id",
+      "background_media_id",
+      "sort_order",
+      "status"
+    ]
+  },
+  "package_photos": {
+    "key": "package_photos",
+    "permission": "package_photos",
+    "adminOnly": false,
+    "fields": [
+      "package_id",
+      "name",
+      "photo_media_id",
+      "caption",
+      "sort_order",
+      "status"
+    ]
+  },
+  "package_gallery": {
+    "key": "package_gallery",
+    "permission": "package_gallery",
+    "adminOnly": false,
+    "fields": [
+      "name",
+      "category_id",
+      "subcategory_id",
+      "photo_media_id",
+      "caption",
+      "sort_order",
+      "status"
+    ]
+  },
+  "events": {
+    "key": "events",
+    "permission": "events",
+    "adminOnly": false,
+    "fields": [
+      "name",
+      "sort_order"
+    ]
+  },
+  "positions": {
+    "key": "positions",
+    "permission": "positions",
+    "adminOnly": false,
+    "fields": [
+      "name",
+      "sort_order"
+    ]
+  },
+  "users": {
+    "key": "users",
+    "permission": "users",
+    "adminOnly": true,
+    "fields": [
+      "name",
+      "phone",
+      "role_id",
+      "is_active"
+    ]
+  },
+  "roles": {
+    "key": "roles",
+    "permission": "roles",
+    "adminOnly": true,
+    "fields": [
+      "name",
+      "code",
+      "description",
+      "is_active"
+    ]
+  },
+  "permissions": {
+    "key": "permissions",
+    "permission": "permissions",
+    "adminOnly": true,
+    "fields": [
+      "name",
+      "code",
+      "module",
+      "description"
+    ]
+  },
+  "services": {
+    "key": "services",
+    "permission": "services",
+    "adminOnly": false,
+    "fields": [
+      "title",
+      "slug",
+      "summary",
+      "description",
+      "highlight",
+      "image_media_id",
+      "sort_order",
+      "status"
+    ]
+  },
+  "testimonials": {
+    "key": "clients",
+    "permission": "testimonials",
+    "adminOnly": false,
+    "fields": [
+      "couple_name",
+      "event_id",
+      "crew_assignments",
+      "venue",
+      "excerpt",
+      "full_review",
+      "photo_media_id",
+      "video_media_id",
+      "publication_consent",
+      "sort_order",
+      "status"
+    ]
+  },
+  "site_settings": {
+    "key": "website",
+    "permission": "site_settings",
+    "adminOnly": false,
+    "fields": [
+      "brand_name",
+      "logo_media_id",
+      "instagram_username",
+      "seo_site_name",
+      "seo_title",
+      "seo_description",
+      "favicon_media_id",
+      "hero_title",
+      "hero_subtitle",
+      "show_vendor_section",
+      "film_title",
+      "hero_poster_id",
+      "hero_video_id",
+      "contact_email",
+      "whatsapp_contacts",
+      "package_inquiry_template",
+      "copyright_start_year",
+      "status"
+    ]
+  },
+  "team_members": {
+    "key": "crew",
+    "permission": "team_members",
+    "adminOnly": false,
+    "fields": [
+      "name",
+      "position_id",
+      "is_founder",
+      "biography",
+      "photo_media_id",
+      "sort_order",
+      "status"
+    ]
+  }
+}

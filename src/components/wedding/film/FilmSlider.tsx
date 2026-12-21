@@ -7,7 +7,13 @@ import CrewDialog from "@/components/crew/CrewDialog";
 import { filmIndex, type FilmSlide } from "@/lib/wedding/films";
 import styles from "./FilmSlider.module.css";
 
-function FilmPlayer({ slide, label }: { slide: FilmSlide; label: string }) {
+export function FilmPlayer({
+  slide,
+  label,
+}: {
+  slide: FilmSlide;
+  label: string;
+}) {
   const t = useTranslations("weddingFilm");
   const player = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
@@ -79,7 +85,6 @@ export default function FilmSlider({
       data-tone={tone}
       aria-labelledby={`${frameId}-title`}
     >
-      <h2 id={`${frameId}-title`}>{heading}</h2>
       <div
         id={frameId}
         className={styles.frame}
@@ -136,13 +141,15 @@ export default function FilmSlider({
               fill
               unoptimized
               draggable={false}
-              sizes="(max-width: 768px) 95vw, 85vw"
+              sizes="98vw"
               className={styles.poster}
             />
           )}
           <span className={styles.shade} aria-hidden="true" />
           <span className={styles.play} aria-hidden="true">
-            <PlayFilmIcon />
+            <span className={styles.playCircle}>
+              <PlayFilmIcon />
+            </span>
           </span>
         </button>
         {slides.length > 1 && (
@@ -185,6 +192,9 @@ export default function FilmSlider({
             </div>
           </>
         )}
+        <h2 id={`${frameId}-title`} className={styles.heading}>
+          {heading}
+        </h2>
       </div>
       <p className="sr-only" role="status" aria-live="polite">
         {t("position", { current: active + 1, total: slides.length })}

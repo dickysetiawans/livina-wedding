@@ -5,10 +5,22 @@ import type { SessionContext } from "@/lib/crew/types";
 
 export const accessCookie = "livina-access";
 export const refreshCookie = "livina-refresh";
-const base = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
-const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
+// Provider changes require a Vercel rebuild. Never fall back across databases.
+const provider = process.env.NEXT_PUBLIC_BACKEND_PROVIDER || "supabase";
+const base = (
+  provider === "go"
+    ? process.env.NEXT_PUBLIC_GO_API_URL || ""
+    : process.env.NEXT_PUBLIC_SUPABASE_URL || ""
+).replace(/\/$/, "");
+const key =
+  provider === "go"
+    ? "go-public"
+    : process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
 export const authConfigured = Boolean(
-  base && key && !key.startsWith("sb_secret_"),
+  ["go", "supabase"].includes(provider) &&
+  base &&
+  key &&
+  !key.startsWith("sb_secret_"),
 );
 export class AuthError extends Error {
   constructor(public status: number) {
@@ -37,7 +49,7 @@ export async function supabaseFetch(
       ...init.headers,
     },
     cache: "no-store",
-    signal: AbortSignal.timeout(20000),
+    signal: init.signal ?? AbortSignal.timeout(20000),
   });
 }
 export async function verifySession(

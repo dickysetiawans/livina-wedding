@@ -39,6 +39,10 @@ export async function adminRequest<T>(
     response.status === 204 ? null : await response.json().catch(() => null);
   if (!response.ok) {
     const code = result?.code;
+    if (
+      ["INVITE_EMAIL_NOT_CONFIGURED", "INVITE_EMAIL_UNAVAILABLE"].includes(code)
+    )
+      throw new AdminApiError("inviteEmail", response.status);
     if (code === "USER_EXISTS")
       throw new AdminApiError("duplicate", response.status);
     const message = String(result?.message || "");
@@ -56,7 +60,9 @@ export async function adminRequest<T>(
           : ["42P01", "42703", "PGRST202", "PGRST204", "PGRST205"].includes(
                 code,
               )
-            ? "migration"
+            ? path.includes("site_settings")
+              ? "websiteMigration"
+              : "migration"
             : code === "23505"
               ? "duplicate"
               : code === "23503"

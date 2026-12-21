@@ -1,3 +1,4 @@
+import GalleryShowcase from "@/components/wedding/gallery/GalleryShowcase";
 import FilmSlider from "@/components/wedding/film/FilmSlider";
 import { filmSlides } from "@/lib/wedding/films";
 import VendorShowcase from "@/components/wedding/vendors/VendorShowcase";
@@ -107,6 +108,9 @@ export default async function StyleTwoWebsite({
         {crew.length > 0 && <LuxeCrew members={crew} preview={false} />}
         {content.testimonials.length > 0 && (
           <LuxeGallery testimonials={content.testimonials} />
+        )}
+        {!!content.gallery?.length && (
+          <GalleryShowcase items={content.gallery} tone="light" />
         )}
         {content.settings?.show_vendor_section === true &&
           !!content.vendors?.length && (

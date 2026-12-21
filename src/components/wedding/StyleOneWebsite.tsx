@@ -1,3 +1,4 @@
+import GalleryShowcase from "@/components/wedding/gallery/GalleryShowcase";
 import FilmSlider from "@/components/wedding/film/FilmSlider";
 import { filmSlides } from "@/lib/wedding/films";
 import VendorShowcase from "@/components/wedding/vendors/VendorShowcase";
@@ -110,6 +111,9 @@ export default async function StyleOneWebsite({
         {crew.length > 0 && <WeddingCrew members={crew} />}
         {content.testimonials.length > 0 && (
           <WeddingGallery testimonials={content.testimonials} />
+        )}
+        {!!content.gallery?.length && (
+          <GalleryShowcase items={content.gallery} tone="dark" />
         )}
         {content.settings?.show_vendor_section === true &&
           !!content.vendors?.length && (

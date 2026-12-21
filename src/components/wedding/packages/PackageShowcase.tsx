@@ -50,9 +50,11 @@ export default function PackageShowcase({
         ? "allCoverage"
         : kind === "all_in"
           ? "coverageAllIn"
-          : kind === "without_catering"
-            ? "coverageWithoutCatering"
-            : "coverageNonVenue",
+          : kind === "wo_only"
+            ? "coverageWo"
+            : kind === "without_catering"
+              ? "coverageWithoutCatering"
+              : "coverageNonVenue",
     );
   const pdfUrl = "/api/wedding/packages/pdf";
   return (
